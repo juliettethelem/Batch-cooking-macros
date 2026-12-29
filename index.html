@@ -20,7 +20,7 @@ h1,h2,.big,.num{font-family:Gabarito,Figtree,system-ui,sans-serif}
 h2{font-size:26px;line-height:1.1;margin:0 0 6px}p{margin:0}
 .band{padding:24px max(5vw,16px)}.in{max-width:1080px;margin:auto}
 #top{background:var(--red);color:#fff;padding-bottom:14px}
-main{display:flex;flex-direction:column}main.setup #portion{display:none}
+main{display:flex;flex-direction:column}main.setup #portion,main.fini #portion{display:none}
 #portion{background:var(--red);color:#fff;padding-top:4px;padding-bottom:36px}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid currentColor;background:none;cursor:pointer;font-weight:600}
@@ -141,7 +141,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 </div>
 <button id="okP" class="sun">Valider le plat</button>
 <h2>Ce plat</h2>
-<div class="row"><button id="redo">Recuisiner ce plat</button><button id="del">Supprimer</button></div>
+<div class="row"><button id="redo">Recuisiner ce plat</button><button id="reop" hidden>Rouvrir le plat</button><button id="del">Supprimer</button></div>
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
 <p class="note" style="font-size:14px">Données : table Ciqual 2025 (Anses) pour les aliments bruts, <a href="https://world.openfoodfacts.org" style="color:var(--link)">Open Food Facts</a> (licence ODbL) pour les produits, version du 24 décembre 2026.</p>
 </div></section></main>
@@ -346,7 +346,7 @@ const show=()=>{
   const d=D[cur],c=calc(d),{p,net,left}=c,ok=p!=null&&p>0&&c.ing.length>0,ratio=ok?p/net:0,kc=c.kcal*ratio;
   $('ask').textContent=ui.m==='g'?'Taille de ta portion':'Kcal que tu veux manger';
   const part=ok?Math.min(p,left):0;
-  $('fin').hidden=!net;$('fin').textContent=d.fin?'Rouvrir le plat':'Plat fini';
+  $('fin').hidden=!net;$('reop').hidden=!d.fin;$('main').classList.toggle('fini',!!d.fin);
   $('kLeft').textContent=d.fin&&net?'Plat fini, il ne reste rien':net?`Dans le plat : ${f0(left)} g`+(c.kcal?`, ${f0(c.kcal*left/net)} kcal`:''):'';
   $('kPart').textContent=ok&&!d.fin?`Après : ${f0(left-part)} g`:'';
   let need='';
@@ -394,7 +394,7 @@ $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}
 for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
 $('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur)undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}`,()=>D[cur].eaten.push({...n.e,t:Date.now()}))};
 
-$('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
+$('reop').onclick=$('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
 $('copy').onclick=async()=>{const c=calc(D[cur]);const t=`${label(D[cur])} (${f0(c.p)} g)\n`+c.ing.map(i=>`${i.n||'Sans nom'} : ${fg(i.g*c.p/c.net)} g`).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch{toast('Copie refusée par le navigateur')}};
 const again=id=>{const d=D[id];create({name:d.name,tare:d.tare,s:[...(d.s||[])],ls:!!d.ls,ings:JSON.parse(JSON.stringify(d.ings))});toast('Nouvelle préparation créée : ajuste les poids et pèse le plat cuit')};
 $('redo').onclick=()=>again(cur);
