@@ -72,10 +72,10 @@ section h2:not(:first-child){margin-top:30px}
 #rcL{list-style:none;margin:0;padding:0}#rcL li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}#rcL span{overflow-wrap:anywhere}#rcL b{flex:none;font:800 18px/1.3 Gabarito,sans-serif;white-space:nowrap}
 
 .pli summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;list-style:none;border-top:1px solid var(--line)}.pli summary::-webkit-details-marker{display:none}.pli summary h2{margin:0}.pli .chev{margin-right:6px}.pli[open] .chev{transform:rotate(225deg) translate(-2px,-2px)}.pli>div{padding:4px 0 22px}main:not(.setup) #plis{border-bottom:1px solid var(--line)}main:not(.setup) .pli h2{font-size:20px}
-.setup .pli summary{pointer-events:none;border:0}.setup .pli .chev,.setup .vide summary{display:none}#okP{width:100%;min-height:56px;font-size:18px}main:not(.setup) #okP{display:none}#eatH{font-size:14px;margin-bottom:8px}
+.setup .pli summary{pointer-events:none;border:0}.setup .pli .chev,.setup .vide summary{display:none}#okP{width:100%;min-height:56px;font-size:18px}main:not(.setup) #okP{display:none}#ceplat{margin-top:26px}main.setup #redo{display:none}
 #yz table{width:100%;border-collapse:collapse;margin:14px 0 4px}#yz td,#yz th{border-top:1px solid var(--line);padding:7px 0;text-align:end;font-weight:400}#yz tr>:first-child{text-align:start}#yz thead th{border:0;font-size:14px;color:var(--soft);padding:0 0 4px}#yz td:nth-child(2){font:800 21px/1.3 Gabarito,sans-serif}#yz td:last-child{color:var(--soft);font-size:15px}#yzM{margin-top:10px}
 #eaten .v{border:0;padding:0 4px;min-height:36px;font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft)}
-#eaten{list-style:none;padding:0;margin:0}#eaten li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:36px;font-size:15px;line-height:1.3}#eaten .q{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}#eaten small{color:var(--soft);font-size:14px}#eaten .v{flex:none}
+#eaten{list-style:none;padding:0;margin:10px 0 0}#eaten li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:36px;font-size:15px;line-height:1.3}#eaten .q{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}#eaten small{color:var(--soft);font-size:14px}#eaten .v{flex:none}
 #eaten select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;height:32px;padding:0 6px}
 #eaten .ico{border:0;padding:0;min-height:34px;width:28px;flex:none;color:var(--soft);display:grid;place-items:center;font-size:20px;font-weight:400}#eaten .ico+.ico{margin-left:-4px}
 
@@ -107,7 +107,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <label id="dayW" hidden>Cuisiné le <input type="date" id="day"></label>
 </div></header>
 <div id="empty" class="band in"><h2 id="eT">Chargement de tes plats…</h2><p id="eP"></p></div>
-<div id="home" class="band" hidden><div class="in"><h2 id="hFr" hidden>Au frigo</h2><p class="note" id="hNone"></p><ul id="hList"></ul><div id="save" hidden><p>Tes plats sont enregistrés sur cet appareil seulement. Garde une copie de temps en temps.</p><div class="row" style="margin-top:14px"><button id="bak">Sauvegarder mes plats</button><label class="pic">Restaurer<input type="file" id="res" accept=".json,application/json"></label></div></div><div id="hFz" hidden><h2>Au congélateur</h2><ul id="hFzL"></ul></div></div></div>
+<div id="home" class="band" hidden><div class="in"><h2 id="hFr" hidden>Au frigo</h2><p class="note" id="hNone"></p><ul id="hList"></ul><div id="save" hidden><p>Tes plats sont enregistrés sur cet appareil seulement. Garde une copie de temps en temps.</p><div class="row" style="margin-top:14px"><button id="bak">Sauvegarder mes plats</button><label class="pic">Restaurer<input type="file" id="res" accept=".json,application/json"></label></div></div><p class="note" id="src" style="font-size:14px;margin-top:28px" hidden>Données : table Ciqual 2025 (Anses) pour les aliments bruts, <a href="https://world.openfoodfacts.org" style="color:var(--link)">Open Food Facts</a> (licence ODbL) pour les produits, version du 24 décembre 2026.</p><div id="hFz" hidden><h2>Au congélateur</h2><ul id="hFzL"></ul></div></div></div>
 <main id="main" hidden>
 <section id="portion" class="band"><div class="in cols">
 <div>
@@ -125,7 +125,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <section id="recipe" class="band"><div class="in">
 <div id="frzW"><h2 id="frzT">Au congélateur</h2><ul id="frz"></ul><button id="frzB">Mettre au congélateur</button>
 <div id="frzF" hidden><div class="w"><label><span>Nombre de parts</span><div class="f"><input id="frzN" inputmode="numeric" autocomplete="off"></div></label><label><span>Poids par part</span><div class="f"><input id="frzG" inputmode="decimal" autocomplete="off">g</div></label></div><div class="row"><button id="frzO" class="solid">Enregistrer</button><button id="frzA">Annuler</button></div></div></div>
-<div id="eatW"><h2>Parts déjà mangées</h2><p class="note" id="eatH">Touche les grammes d'une part pour revoir quoi mettre dans Yazio.</p><ul id="eaten"></ul></div>
+<div id="eatW"><h2>Parts déjà mangées</h2><ul id="eaten"></ul></div>
 <div id="plis">
 <details class="pli"><summary><h2>Ingrédients du plat entier</h2><span class="chev"></span></summary><div>
 <div id="ings"></div>
@@ -141,10 +141,8 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 </div></details>
 </div>
 <button id="okP" class="sun">Valider le plat</button>
-<h2>Ce plat</h2>
-<div class="row"><button id="redo">Recuisiner ce plat</button><button id="reop" hidden>Rouvrir le plat</button><button id="del">Supprimer</button></div>
+<div class="row" id="ceplat"><button id="redo">Recuisiner ce plat</button><button id="reop" hidden>Rouvrir le plat</button><button id="del">Supprimer</button></div>
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
-<p class="note" style="font-size:14px">Données : table Ciqual 2025 (Anses) pour les aliments bruts, <a href="https://world.openfoodfacts.org" style="color:var(--link)">Open Food Facts</a> (licence ODbL) pour les produits, version du 24 décembre 2026.</p>
 </div></section></main>
 <dialog id="rc" aria-labelledby="rcT"><div class="top"><h2 id="rcT">Recuisiner</h2><button id="rcX">Annuler</button></div><p id="rcS"></p><div id="rcF"><label><span>J'ai</span><div class="f"><input id="rcG" inputmode="decimal" autocomplete="off">g</div></label><label><span>de</span><select id="rcI"></select></label></div><ul id="rcL"></ul><button id="rcO" class="sun" style="width:100%;margin-top:16px">Recuisiner</button></dialog>
 <dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p><button id="yzOk" class="sun" style="width:100%;margin-top:16px">Valider la portion</button></dialog>
@@ -310,7 +308,7 @@ const homeUi=()=>{names0=names();if(!isView(view))view='existantes';const rec=of
   else if(view==='en-cours'){none='Rien au frigo pour le moment.';fz=ids().filter(id=>D[id].frz?.length);l=ids().filter(id=>{const c=calc(D[id]);return!D[id].fin&&(!c.net||c.left>=1)}).map(id=>el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),left(D[id],calc(D[id])))))}
   else if(view==='existantes'){none='Aucune recette pour le moment.';
     l=recs().map(id=>{const b=el('button',{textContent:'Recuisiner',onclick:()=>recook(id)});b.setAttribute('aria-label','Recuisiner '+(D[id].name||'ce plat'));return el('li',{},go('recette-'+id,D[id].name||'Plat sans nom',ref(id),'',frzTxt(same(id))),b)})}
-  $('hFr').hidden=view!=='en-cours';$('hFz').hidden=!fz.length;$('hFzL').replaceChildren(...fz.map(id=>{const e=D[id].frz,n=e.reduce((s,x)=>s+x.n,0);return el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),el('span',{className:'r'},el('b',{textContent:n+(n>1?' parts':' part')}),el('small',{textContent:e.length>1?e.map(x=>`${x.n} × ${fg(x.g)} g`).join(', '):`de ${fg(e[0].g)} g`}))))}));$('save').hidden=view!=='sauvegarde';$('hList').replaceChildren(...l);$('hNone').textContent=none;$('hNone').hidden=!none||l.length>0};
+  $('hFr').hidden=view!=='en-cours';$('src').hidden=view!=='sauvegarde';$('hFz').hidden=!fz.length;$('hFzL').replaceChildren(...fz.map(id=>{const e=D[id].frz,n=e.reduce((s,x)=>s+x.n,0);return el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),el('span',{className:'r'},el('b',{textContent:n+(n>1?' parts':' part')}),el('small',{textContent:e.length>1?e.map(x=>`${x.n} × ${fg(x.g)} g`).join(', '):`de ${fg(e[0].g)} g`}))))}));$('save').hidden=view!=='sauvegarde';$('hList').replaceChildren(...l);$('hNone').textContent=none;$('hNone').hidden=!none||l.length>0};
 const render=()=>{
   const d=D[cur];late=false;tabs();
   $('main').hidden=$('name').hidden=$('dayW').hidden=!d;$('h1').hidden=!!d;$('empty').hidden=!!d||loaded;if(d)for(const i of['home','cta','again','back','muscle','gour'])$(i).hidden=true;if(d)document.body.classList.remove('accueil')
