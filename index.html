@@ -137,7 +137,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
 <p class="note" style="font-size:14px">Données : table Ciqual 2025 (Anses) pour les aliments bruts, <a href="https://world.openfoodfacts.org" style="color:var(--link)">Open Food Facts</a> (licence ODbL) pour les produits, version du 24 décembre 2026.</p>
 </div></section></main>
-<dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p></dialog>
+<dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p><button id="yzOk" class="sun" style="width:100%;margin-top:16px">Valider la portion</button></dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="top"><h2 id="dT">Ajouter un produit</h2><button id="dX">Fermer</button></div>
 <div id="cam" hidden><video id="vid" playsinline muted></video></div>
 <div class="row"><button id="live">Ouvrir la caméra</button><label class="pic">Photo du code-barres<input type="file" id="fBar" accept="image/*"></label><label class="pic" id="labB" hidden>Photo de l'étiquette<input type="file" id="fLab" accept="image/*"></label></div>
@@ -320,13 +320,14 @@ const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('
 const changed=()=>{ticks.clear();keep();show()};
 let eatEd=null;
 /* pop-up d'une part : valeurs de la part et pour 100 g cuits */
-const yazio=e=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/c.net;
+let yzNew=null; // part choisie, pas encore validée
+const yazio=(e,isNew)=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/c.net;
   const no=[['k','Kcal'],...MAC].map(([k,l])=>[l,c.ing.filter(i=>i[k]==null)]).filter(x=>x[1].length);
   $('yzS').textContent=(d.name||'Plat sans nom')+(who[e.w]?', part de '+(e.w==='c'?'quelqu’un d’autre':who[e.w]):'');$('yzG').textContent='Part de '+f0(e.g)+' g';
   $('yzB').replaceChildren(...[['k','Énergie','kcal'],['p','Protéines','g'],['c','Glucides','g'],['f','Lipides','g'],['fb','Fibres','g']].map(([k,l,u])=>el('tr',{},el('td',{textContent:l}),el('td',{textContent:(k==='k'?f0:f1)(per(k)*e.g/100)+' '+u}),el('td',{textContent:f1(per(k))+' '+u}))));
   $('yzM').textContent=no.map(([l,i])=>`${l[0].toUpperCase()+l.slice(1)} ${/^(Prot|fib|Kcal)/.test(l)?'inconnues, comptées':'inconnus, comptés'} à 0 : ${i.map(x=>x.n||'sans nom').join(', ')}.`).join(' ');$('yzM').hidden=!no.length;
-  $('yz').showModal()};
-$('yzX').onclick=()=>$('yz').close();$('yz').onclick=e=>{if(e.target===$('yz'))$('yz').close()};
+  yzNew=isNew?{id:cur,e}:null;$('yzOk').hidden=!isNew;$('yzX').textContent=isNew?'Annuler':'Fermer';$('yz').showModal()};
+$('yzX').onclick=()=>$('yz').close();$('yz').onclose=()=>yzNew=null;$('yz').onclick=e=>{if(e.target===$('yz')&&!yzNew)$('yz').close()};
 const show=()=>{
   const d=D[cur],c=calc(d),{p,net,left}=c,ok=p!=null&&p>0&&c.ing.length>0,ratio=ok?p/net:0,kc=c.kcal*ratio;
   $('ask').textContent=ui.m==='g'?'Taille de ta portion':'Kcal que tu veux manger';
@@ -350,7 +351,8 @@ const show=()=>{
   $('tot').textContent=c.ing.length?`Total : ${f0(c.kcal)} kcal`:'';
   $('net').textContent=net?`Nourriture cuite : ${f0(net)} g`+(c.kcal?`, soit ${f0(c.kcal/net*100)} kcal pour 100 g.`:'.'):'Si tu pèses directement dans la cocotte, indique aussi son poids à vide.';
   $('eatW').hidden=!d.eaten.length;
-  for(const w in who)$('log'+w.toUpperCase()).textContent=who[w];
+  for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
+$('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur)undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}`,()=>D[cur].eaten.push({...n.e,t:Date.now()}))};
   const kc1=n=>c.kcal&&net?f0(c.kcal*n/net)+' kcal':'';
   $('eaten').replaceChildren(...d.eaten.map((e,x)=>{const ico=(l,p,f)=>{const b=el('button',{className:'ico',...p,onclick:f});b.setAttribute('aria-label',l);return b};
     let n=el('b',{textContent:who[e.w]||'Qui ?'});
