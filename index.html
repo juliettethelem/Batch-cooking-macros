@@ -145,6 +145,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
 </div></section></main>
 <dialog id="rc" aria-labelledby="rcT"><div class="top"><h2 id="rcT">Recuisiner</h2><button id="rcX">Annuler</button></div><p id="rcS"></p><div id="rcF"><label><span>J'ai</span><div class="f"><input id="rcG" inputmode="decimal" autocomplete="off">g</div></label><label><span>de</span><select id="rcI"></select></label></div><ul id="rcL"></ul><button id="rcO" class="sun" style="width:100%;margin-top:16px">Recuisiner</button></dialog>
+<dialog id="br" aria-labelledby="brT"><div class="top"><h2 id="brT">Sauvegarder ?</h2><button id="brX">Annuler</button></div><p id="brS"></p><div style="display:grid;gap:10px;margin-top:16px"><button id="brO" class="sun">Sauvegarder</button><button id="brN">Ne pas sauvegarder</button></div></dialog>
 <dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p><button id="yzOk" class="sun" style="width:100%;margin-top:16px">Valider la portion</button></dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="top"><h2 id="dT">Ajouter un produit</h2><button id="dX">Fermer</button></div>
 <div id="cam" hidden><video id="vid" playsinline muted></video></div>
@@ -175,7 +176,8 @@ const who={a:'Ju',b:'Lio',c:'Autre'};
 const okUi=()=>{if(ui.m!=='k')ui.m='g'};okUi();
 const keep=()=>{ui.cur=cur;try{localStorage.setItem('bc-ui',JSON.stringify(ui))}catch{}};
 const iso=t=>{const d=new Date(t);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-const ids=()=>Object.keys(D).sort((a,b)=>(D[b].d||'').localeCompare(D[a].d||'')||D[b].t-D[a].t);
+// d.br : brouillon, ni validé ni sauvegardé ; il n'apparaît dans aucune liste
+const ids=()=>Object.keys(D).filter(i=>!D[i].br||i===cur).sort((a,b)=>(D[b].d||'').localeCompare(D[a].d||'')||D[b].t-D[a].t);
 const hasK=i=>i.k!=null;
 const calc=d=>{
   const ing=d.ings.filter(i=>i.g>0),kcal=ing.reduce((s,i)=>s+i.g*(i.k||0)/100,0),tare=d.tare||0,net=Math.max(0,(d.full||0)-tare),
@@ -186,7 +188,7 @@ const calc=d=>{
 
 /* sauvegarde */
 const status=t=>$('sync').textContent=t;
-const okMsg=()=>local?'Enregistré sur cet appareil.':'Enregistré. Tu retrouves tes plats sur ton téléphone et ton ordinateur.';
+const okMsg=()=>D[cur]?.br?'Pas encore sauvegardé : valide le plat pour le garder.':local?'Enregistré sur cet appareil.':'Enregistré. Tu retrouves tes plats sur ton téléphone et ton ordinateur.';
 const push=id=>{
   clearTimeout(timers[id]);
   if(local){try{localStorage.setItem('bc-dishes',JSON.stringify(D));dirty.delete(id);status(okMsg())}catch{status("Impossible d'enregistrer sur cet appareil.")}return}
@@ -321,9 +323,16 @@ const plis=[...document.querySelectorAll('.pli')];
 const setup=on=>{$('main').classList.toggle('setup',on);$('chef').hidden=!on;$('repos').hidden=on;on?$('recipe').firstElementChild.prepend($('dayW')):$('name').after($('dayW'));for(const p of plis){p.open=on;p.firstElementChild.tabIndex=on?-1:0}};
 for(const p of plis)p.addEventListener('toggle',()=>{if(p.open)p.querySelectorAll('textarea').forEach(grow)});
 $('okP').onclick=()=>{const d=D[cur],c=calc(d);if(!c.ing.length)return toast("Ajoute les ingrédients et leur poids");if(!(c.net>0)){toast('Indique le poids du plat une fois cuit');return $('full').focus()}
-  if(!d.li)$('okI').click();if(!d.ls&&d.s?.some(x=>x.trim()))$('okS').click();setup(false);scrollTo(0,0)};
+  delete d.br;if(!d.li)$('okI').click();if(!d.ls&&d.s?.some(x=>x.trim()))$('okS').click();save(cur,true);setup(false);scrollTo(0,0)};
 // v : un plat, ou une vue ('' = accueil, en-cours, existantes, recette-…)
-const open=v=>{v=v||'';const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view)scrollTo(0,0);cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
+const rien=d=>!d.name.trim()&&d.full==null&&d.tare==null&&!d.eaten.length&&!d.frz?.length&&!d.s?.some(x=>x.trim())&&!d.ings.some(i=>i.n.trim()||i.g!=null||i.k!=null);
+let brTo='';
+const ask=v=>{brTo=v;if(location.hash.slice(1)!==cur)location.hash=cur;document.activeElement?.blur();$('brS').textContent=D[cur].name.trim()?`« ${D[cur].name.trim()} » n’est pas encore validé.`:'Ce plat n’est pas encore validé.';if(!$('br').open)$('br').showModal()};
+const open=v=>{v=v||'';
+  // on quitte un brouillon : vide, il disparaît ; sinon on demande
+  if(D[cur]?.br&&v!==cur){if(rien(D[cur])){const id=cur;delete D[id];save(id,true)}
+    else return ask(v)}
+  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view)scrollTo(0,0);cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
   if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=stepsOn=frzEd=null;frzOpen(false);ticks.clear();keep();const d=D[id];if(d){const c=calc(d);setup(!(c.ing.length&&c.net>0))}render()};
 const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g'};
@@ -344,6 +353,9 @@ const yazio=(e,isNew,fz)=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k
   $('yzB').replaceChildren(...[['k','Énergie','kcal'],['p','Protéines','g'],['c','Glucides','g'],['f','Lipides','g'],['fb','Fibres','g']].map(([k,l,u])=>el('tr',{},el('td',{textContent:l}),el('td',{textContent:(k==='k'?f0:f1)(per(k)*e.g/100)+' '+u}),el('td',{textContent:f1(per(k))+' '+u}))));
   $('yzM').textContent=no.map(([l,i])=>`${l[0].toUpperCase()+l.slice(1)} ${/^(Prot|fib|Kcal)/.test(l)?'inconnues, comptées':'inconnus, comptés'} à 0 : ${i.map(x=>x.n||'sans nom').join(', ')}.`).join(' ');$('yzM').hidden=!no.length;
   yzNew=isNew?{id:cur,e,fz}:null;$('yzOk').hidden=!isNew;$('yzX').textContent=isNew?'Annuler':'Fermer';$('yz').showModal()};
+$('brX').onclick=()=>$('br').close();
+$('brO').onclick=()=>{$('br').close();const d=D[cur];if(!d)return;delete d.br;save(cur,true);open(brTo);toast('Sauvegardé dans « En cours »')};
+$('brN').onclick=()=>{$('br').close();const id=cur,old=D[id];if(!old)return;delete D[id];save(id,true);open(brTo);toast('Recette non sauvegardée',()=>{D[id]=old;save(id,true);open(id)})};
 $('yzX').onclick=()=>$('yz').close();$('yz').onclose=()=>yzNew=null;$('yz').onclick=e=>{if(e.target===$('yz')&&!yzNew)$('yz').close()};
 const show=()=>{
   const d=D[cur],c=calc(d),{p,net,left}=c,ok=p!=null&&p>0&&c.ing.length>0,ratio=ok?p/net:0,kc=c.kcal*ratio;
@@ -388,7 +400,7 @@ const toast=(t,u)=>{$('tT').textContent=t;undo=u;$('tU').hidden=!u;$('toast').hi
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
 const undoable=(t,fn)=>{const id=cur,old=JSON.stringify(D[id]);fn();ticks.clear();save(id,true);render();toast(t,()=>{D[id]=JSON.parse(old);save(id,true);render()})};
 const blank=()=>({n:'',g:null,k:null,p:null,c:null,f:null,fb:null,b:''});
-const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,...d,d:iso(Date.now()),t:Date.now()};cur=id;save(id,true);open(id);if(!D[id].name)$('name').focus()};
+const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,br:true,...d,d:iso(Date.now()),t:Date.now()};cur=id;save(id,true);open(id);if(!D[id].name)$('name').focus()};
 $('new').onclick=()=>create();$('toHome').onclick=()=>open('');$('back').onclick=()=>open('existantes');$('again').onclick=()=>recook(ofRec(view));
 $('cta').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)open(v)};
 
@@ -472,7 +484,7 @@ $('bak').onclick=async()=>{const file=new File([JSON.stringify(D,null,1)],`mes-p
   const u=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));el('a',{href:u,download:`mes-plats-${iso(Date.now())}.json`}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Sauvegarde téléchargée')};
 $('res').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const before=JSON.stringify(D);
   try{const o=JSON.parse(await f.text()),l=Object.entries(o||{}).filter(([,d])=>d&&typeof d==='object'&&Array.isArray(d.ings));if(!l.length)throw 0;
-    for(const[i,d]of l)D[i]=norm(d);save(cur,true);open('existantes');render();toast(`${l.length} plat${l.length>1?'s':''} restauré${l.length>1?'s':''}`,()=>{D=JSON.parse(before);save(cur,true);open(cur);render()})}
+    for(const[i,d]of l){D[i]=norm(d);delete D[i].br}save(cur,true);open('existantes');render();toast(`${l.length} plat${l.length>1?'s':''} restauré${l.length>1?'s':''}`,()=>{D=JSON.parse(before);save(cur,true);open(cur);render()})}
   catch{toast("Ce fichier n'est pas une sauvegarde de plats")}};
 addEventListener('storage',e=>{if(e.key!=='bc-dishes'||!e.newValue||dirty.size)return;try{const o=JSON.parse(e.newValue);D={};for(const i in o)D[i]=norm(o[i]);D[cur]?typing()?late=true:render():pick()}catch{}});
 
@@ -487,14 +499,18 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 
 /* chargement */
-const pick=()=>{loaded=true;open(D[cur]?cur:D[ui.cur]?ui.cur:view||place());ui.cur=cur};
+const pick=()=>{loaded=true;
+  // au lancement : les plats vides disparaissent ; pour un brouillon laissé en fermant l'app, on demande
+  for(const id in D)if(rien(D[id])){delete D[id];save(id,true)}
+  const at=D[cur]?cur:D[ui.cur]?ui.cur:view||place(),lost=D[at]?null:Object.keys(D).find(i=>D[i].br);
+  open(lost||at);ui.cur=cur;if(lost)ask('')};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(loaded&&h!==(cur||view))open(h)});
 const typing=()=>document.activeElement?.tagName==='TEXTAREA'||document.activeElement?.tagName==='INPUT'&&document.activeElement.type!=='checkbox'&&document.activeElement.id!=='val';
 addEventListener('focusout',()=>setTimeout(()=>{if(late&&!typing())render()}));
 // ingrédients de la première version, sans macros : valeurs Ciqual
 const OLD=new Map(`Riz blanc cru|7.4|77.5|0.8|1.5;Riz complet cru|7.4|71.4|2.8|5;Pâtes crues|13.1|72.7|1.6|2.9;Quinoa cru|14.1|58.1|6.1|7;Boulgour cru|12.6|65.8|1.4|10.5;Semoule crue|13|69.8|1.3|3.7;Lentilles vertes sèches|25.1|44.5|1.8|16.4;Lentilles corail sèches|27.7|44.9|0.8|15.4;Pois chiches en boîte égouttés|6.7|15|2.7|5.5;Haricots rouges en boîte égouttés|8.3|13|1|7;Pommes de terre|2|16.2|0.1|2.2;Patate douce|1.6|17.1|0.1|3;Blanc de poulet cru|23.4|0|1.5|0;Haut de cuisse de poulet cru|19.7|0|4.1|0;Escalope de dinde crue|23.7|0|1.5|0;Bœuf haché 5 % cru|21.9|0.3|4.6|0;Bœuf haché 15 % cru|20.2|0.5|14.8|0;Bœuf haché 20 % cru|17.2|0|20|0;Porc haché cru|18.9|0.2|12.3|0;Lardons fumés|16.7|0.3|22.6|0.3;Saumon cru|20.5|0|12.4|0;Cabillaud cru|18.1|0|0.6|0;Crevettes crues|19.7|3.2|0.8|0;Thon au naturel égoutté|26.8|0|3.9|0;Œuf|12.8|0.1|9.8|0;Tofu ferme|14.7|2.9|8.5|0;Oignon|1.1|6.2|0.6|1.7;Ail|5.3|18.6|0|5.8;Carotte|0.8|5.2|0|2.9;Poivron rouge|1.1|6|0|3.2;Poivron vert|0.8|3.4|0|3.2;Courgette|1.2|1.8|0.3|1;Aubergine|1|2.7|0.2|3;Tomate|0.6|3.7|0|1;Tomates concassées|1.2|3.6|0|1.8;Coulis de tomate|2|7.6|0.2|2.6;Concentré de tomate|4.4|17.1|0.5|4.2;Champignons de Paris|2.1|1.8|0.4|1;Brocoli|2.9|2.1|0.4|2.6;Chou-fleur|1.8|2.1|0.7|2.2;Épinards|2.7|3.1|0.4|2.6;Haricots verts|1.8|4.1|0.2|2.7;Petits pois|5.4|11.4|0.4|5.1;Poireau|1.5|4.5|0.3|1.8;Maïs en boîte égoutté|2.7|18.3|1.7|3.1;Potiron|1.1|3.5|0.1|0.5;Huile d'olive|0|0|100|0;Huile de tournesol|0.2|0|100|0;Beurre|0.6|0.7|83|0;Crème 30 %|2.2|3.7|30|0;Crème 15 %|2.9|4.5|15|0;Lait de coco|1.9|4.3|19.2|0.8;Lait demi-écrémé|3.4|5|1.6|0;Mozzarella|16.1|0.7|17.7|0;Emmental râpé|27.1|0.6|28.2|0;Parmesan|30.5|1.1|31|0;Feta|14.8|0.5|24.3|0.2;Farine de blé|9.9|73.7|1|3.2;Sucre|0|99.7|0|0;Miel|0.7|82.1|0|0;Sauce soja|7.2|1.7|0|0.9`.split(';').map(l=>{const a=l.split('|');return[key(a[0]),a.slice(1).map(Number)]}));
 const old=i=>{const o=OLD.get(key(i.n));if(o){if(noMac(i))[i.p,i.c,i.f]=o;if(i.fb==null&&!i.b)i.fb=o[3]}return i};
-const norm=x=>({name:String(x.name??''),ings:(Array.isArray(x.ings)?x.ings:[]).map(i=>old({n:String(i.n??''),g:num(i.g??''),k:num(i.k??''),p:num(i.p??''),c:num(i.c??''),f:num(i.f??''),fb:num(i.fb??''),b:String(i.b??'')})),full:num(x.full??''),tare:num(x.tare??''),s:(Array.isArray(x.s)?x.s:[]).map(String),li:x.li===true,fin:x.fin===true,ls:x.ls===true&&Array.isArray(x.s)&&x.s.length>0,eaten:(Array.isArray(x.eaten)?x.eaten:[]).map(e=>({g:num(e.g)||0,t:Number(e.t)||0,w:['a','b','c'].includes(e.w)?e.w:'',...(e.z?{z:Number(e.z)||0}:{})})),frz:(Array.isArray(x.frz)?x.frz:[]).map(e=>({n:Math.round(num(e.n)||0),g:num(e.g)||0,t:Number(e.t)||0})).filter(e=>e.n&&e.g),t:Number(x.t)||0,d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:x.d===''||!x.t?'':iso(Number(x.t))});
+const norm=x=>({name:String(x.name??''),ings:(Array.isArray(x.ings)?x.ings:[]).map(i=>old({n:String(i.n??''),g:num(i.g??''),k:num(i.k??''),p:num(i.p??''),c:num(i.c??''),f:num(i.f??''),fb:num(i.fb??''),b:String(i.b??'')})),full:num(x.full??''),tare:num(x.tare??''),s:(Array.isArray(x.s)?x.s:[]).map(String),li:x.li===true,...(x.br===true?{br:true}:{}),fin:x.fin===true,ls:x.ls===true&&Array.isArray(x.s)&&x.s.length>0,eaten:(Array.isArray(x.eaten)?x.eaten:[]).map(e=>({g:num(e.g)||0,t:Number(e.t)||0,w:['a','b','c'].includes(e.w)?e.w:'',...(e.z?{z:Number(e.z)||0}:{})})),frz:(Array.isArray(x.frz)?x.frz:[]).map(e=>({n:Math.round(num(e.n)||0),g:num(e.g)||0,t:Number(e.t)||0})).filter(e=>e.n&&e.g),t:Number(x.t)||0,d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:x.d===''||!x.t?'':iso(Number(x.t))});
 const goLocal=()=>{local=true;let s={};try{const v=localStorage.getItem('bc-dishes');s=v?JSON.parse(v):window.bcDepart||{}}catch{s=window.bcDepart||{}}for(const i in s)if(!D[i])D[i]=norm(s[i]);pick()};
 const start=async h=>{
   if(h?.ui){ui=h.ui;okUi()}for(const [id,d] of h?.d||[]){if(d)D[id]=d;dirty.add(id);seq[id]=1}
