@@ -300,6 +300,9 @@ const VIEWS={'':'Batch Cooking','en-cours':'En cours','existantes':'Recettes exi
 const ofRec=v=>v.startsWith('recette-')&&D[v.slice(8)]?v.slice(8):null;
 const isView=v=>Object.hasOwn(VIEWS,v)||!!ofRec(v);
 let view='';
+// repère d'une recette : protéines et kcal pour 100 g cuits, d'après la dernière version pesée
+const ref=id=>{for(const i of same(id)){const c=calc(D[i]);if(!(c.net>0&&c.kcal))continue;const h=c.ing.filter(x=>x.p!=null);
+  return (h.length?`${h.length<c.ing.length?'≥ ':''}${f1(h.reduce((s,x)=>s+x.g*x.p,0)/c.net)} g prot., `:'')+`${f0(c.kcal/c.net*100)} kcal pour 100\u00a0g`}return ''};
 const homeUi=()=>{shut();names0=names();if(!isView(view))view='existantes';const rec=ofRec(view);
   document.body.classList.toggle('accueil',!view);$('h1').textContent=rec?D[rec].name||'Plat sans nom':VIEWS[view];
   $('bar').hidden=!view;$('pick').hidden=true;$('back').hidden=!rec;$('cta').hidden=!!view;$('again').hidden=!rec;$('home').hidden=!view;
@@ -309,7 +312,7 @@ const homeUi=()=>{shut();names0=names();if(!isView(view))view='existantes';const
   if(rec)l=same(rec).map(id=>el('li',{},go(id,day(D[id]),'',left(D[id],calc(D[id])))));
   else if(view==='en-cours'){none='Rien à finir pour le moment.';l=ids().filter(id=>{const c=calc(D[id]);return!D[id].fin&&(!c.net||c.left>=1)}).map(id=>el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),left(D[id],calc(D[id])))))}
   else if(view==='existantes'){none='Aucune recette pour le moment.';const seen=new Set,g=[];for(const id of ids())if(!seen.has(id)){same(id).forEach(i=>seen.add(i));g.push(id)}
-    l=g.sort((a,b)=>(D[a].name||'~').localeCompare(D[b].name||'~','fr')).map(id=>{const b=el('button',{textContent:'Recuisiner',onclick:()=>again(id)});b.setAttribute('aria-label','Recuisiner '+(D[id].name||'ce plat'));return el('li',{},go('recette-'+id,D[id].name||'Plat sans nom'),b)})}
+    l=g.sort((a,b)=>(D[a].name||'~').localeCompare(D[b].name||'~','fr')).map(id=>{const b=el('button',{textContent:'Recuisiner',onclick:()=>again(id)});b.setAttribute('aria-label','Recuisiner '+(D[id].name||'ce plat'));return el('li',{},go('recette-'+id,D[id].name||'Plat sans nom',ref(id)),b)})}
   $('save').hidden=view!=='sauvegarde';$('hList').replaceChildren(...l);$('hNone').textContent=none;$('hNone').hidden=!none||l.length>0};
 const render=()=>{
   const d=D[cur];late=false;tabs();
