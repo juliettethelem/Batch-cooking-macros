@@ -70,7 +70,9 @@ button:disabled{opacity:.5;cursor:default}
 .x{padding:0;border-color:transparent;font-size:22px;color:var(--soft)}
 .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.w label>span{display:block;font-weight:600;margin-bottom:4px}
 section h2:not(:first-child){margin-top:30px}
-#eatW{margin-top:30px}#eatH{font-size:14px;margin-bottom:8px}
+#eatW{margin-bottom:26px}
+.pli summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;list-style:none;border-top:1px solid var(--line)}.pli summary::-webkit-details-marker{display:none}.pli summary h2{margin:0}.pli .chev{margin-right:6px}.pli[open] .chev{transform:rotate(225deg) translate(-2px,-2px)}.pli>div{padding:4px 0 22px}main:not(.setup) #plis{border-bottom:1px solid var(--line)}main:not(.setup) .pli h2{font-size:20px}
+.setup .pli summary{pointer-events:none;border:0}.setup .pli .chev{display:none}#okP{width:100%;min-height:56px;font-size:18px}main:not(.setup) #okP{display:none}#eatH{font-size:14px;margin-bottom:8px}
 #yz table{width:100%;border-collapse:collapse;margin:14px 0 4px}#yz td,#yz th{border-top:1px solid var(--line);padding:7px 0;text-align:end;font-weight:400}#yz tr>:first-child{text-align:start}#yz thead th{border:0;font-size:14px;color:var(--soft);padding:0 0 4px}#yz td:nth-child(2){font:800 21px/1.3 Gabarito,sans-serif}#yz td:last-child{color:var(--soft);font-size:15px}#yzM{margin-top:10px}
 #eaten .v{border:0;padding:0 4px;min-height:36px;font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft)}
 #eaten{list-style:none;padding:0;margin:0}#eaten li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:36px;font-size:15px;line-height:1.3}#eaten .q{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}#eaten small{color:var(--soft);font-size:14px}#eaten .v{flex:none}
@@ -122,16 +124,22 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <div class="row"><button id="copy">Copier la liste</button></div></div>
 </div></div></section>
 <section id="recipe" class="band"><div class="in">
-<h2>Ingrédients du plat entier</h2>
+<div id="eatW"><h2>Parts déjà mangées</h2><p class="note" id="eatH">Touche les grammes d'une part pour revoir quoi mettre dans Yazio.</p><ul id="eaten"></ul></div>
+<div id="plis">
+<details class="pli"><summary><h2>Ingrédients du plat entier</h2><span class="chev"></span></summary><div>
 <div id="ings"></div>
 <div class="row" style="margin-top:12px"><button id="scan" class="sun">Scanner un produit</button><button id="add">Ajouter un ingrédient</button><button id="okI" class="solid">Enregistrer</button><span id="tot" class="note"></span></div>
-<h2>Poids une fois cuit</h2>
+</div></details>
+<details class="pli"><summary><h2>Étapes de la recette</h2><span class="chev"></span></summary><div>
+<ol id="steps"></ol><div class="row"><button id="addS">Ajouter une étape</button><button id="okS" class="solid">Enregistrer</button></div>
+</div></details>
+<details class="pli"><summary><h2>Poids une fois cuit</h2><span class="chev"></span></summary><div>
 <div class="w"><label><span>Poids sur la balance</span><div class="f"><input id="full" inputmode="decimal" autocomplete="off">g</div></label>
 <label><span>Dont récipient vide</span><div class="f"><input id="tare" inputmode="decimal" autocomplete="off" placeholder="0">g</div></label></div>
 <p class="note" id="net"></p>
-<div id="eatW"><h2>Parts déjà mangées</h2><p class="note" id="eatH">Touche les grammes d'une part pour revoir quoi mettre dans Yazio.</p><ul id="eaten"></ul></div>
-<h2>Étapes de la recette</h2>
-<ol id="steps"></ol><div class="row"><button id="addS">Ajouter une étape</button><button id="okS" class="solid">Enregistrer</button></div>
+</div></details>
+</div>
+<button id="okP" class="sun">Valider le plat</button>
 <h2>Ce plat</h2>
 <div class="row"><button id="redo">Recuisiner ce plat</button><button id="del">Supprimer</button></div>
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
@@ -310,9 +318,15 @@ const render=()=>{
   names0=names();if(d.ings.some(g=>g.n&&noMac(g)))loadFoods();
   $('name').value=d.name;$('day').value=d.d||'';$('full').value=fi(d.full);$('tare').value=fi(d.tare);rows();steps();mode();show();status(dirty.has(cur)?'Enregistrement…':okMsg())};
 const place=()=>{let h=location.hash.slice(1);if(!D[h]&&(!h||!isView(h)))try{h=sessionStorage.getItem('bc-cur')||''}catch{}return h};
+// plat en préparation : tout est déplié ; une fois validé : menus repliés
+const plis=[...document.querySelectorAll('.pli')];
+const setup=on=>{$('main').classList.toggle('setup',on);for(const p of plis){p.open=on;p.firstElementChild.tabIndex=on?-1:0}};
+for(const p of plis)p.addEventListener('toggle',()=>{if(p.open)p.querySelectorAll('textarea').forEach(grow)});
+$('okP').onclick=()=>{const d=D[cur],c=calc(d);if(!c.ing.length)return toast("Ajoute les ingrédients et leur poids");if(!(c.net>0)){toast('Indique le poids du plat une fois cuit');return $('full').focus()}
+  if(!d.li)$('okI').click();if(!d.ls&&d.s?.some(x=>x.trim()))$('okS').click();setup(false);scrollTo(0,0)};
 // v : un plat, ou une vue ('' = accueil, en-cours, existantes, recette-…)
 const open=v=>{v=v||'';const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view)scrollTo(0,0);cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
-  if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=null;ticks.clear();keep();const d=D[id];if(d){const c=calc(d);$('main').classList.toggle('setup',!(c.ing.length&&c.net>0))}render()};
+  if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=null;ticks.clear();keep();const d=D[id];if(d){const c=calc(d);setup(!(c.ing.length&&c.net>0))}render()};
 const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g';
   const q=m==='k'?[400,500,600,800]:[];
@@ -351,8 +365,7 @@ const show=()=>{
   $('tot').textContent=c.ing.length?`Total : ${f0(c.kcal)} kcal`:'';
   $('net').textContent=net?`Nourriture cuite : ${f0(net)} g`+(c.kcal?`, soit ${f0(c.kcal/net*100)} kcal pour 100 g.`:'.'):'Si tu pèses directement dans la cocotte, indique aussi son poids à vide.';
   $('eatW').hidden=!d.eaten.length;
-  for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
-$('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur)undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}`,()=>D[cur].eaten.push({...n.e,t:Date.now()}))};
+  for(const w in who)$('log'+w.toUpperCase()).textContent=who[w];
   const kc1=n=>c.kcal&&net?f0(c.kcal*n/net)+' kcal':'';
   $('eaten').replaceChildren(...d.eaten.map((e,x)=>{const ico=(l,p,f)=>{const b=el('button',{className:'ico',...p,onclick:f});b.setAttribute('aria-label',l);return b};
     let n=el('b',{textContent:who[e.w]||'Qui ?'});
@@ -378,7 +391,8 @@ for(const f of['full','tare'])$(f).oninput=e=>{D[cur][f]=num(e.target.value);sav
 $('add').onclick=()=>{D[cur].ings.push(blank());save();rows();$('ings').lastChild.querySelector('input').focus()};
 $('val').oninput=e=>{ui[ui.m]=e.target.value;changed()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}};
-for(const w in who)$('log'+w.toUpperCase()).onclick=()=>{const p=calc(D[cur]).p;undoable(`${f0(p)} g notés pour ${who[w]}`,()=>{D[cur].eaten.push({g:Math.round(p*10)/10,t:Date.now(),w})});yazio(D[cur].eaten.at(-1))};
+for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
+$('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur)undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}`,()=>D[cur].eaten.push({...n.e,t:Date.now()}))};
 
 $('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
 $('copy').onclick=async()=>{const c=calc(D[cur]);const t=`${label(D[cur])} (${f0(c.p)} g)\n`+c.ing.map(i=>`${i.n||'Sans nom'} : ${fg(i.g*c.p/c.net)} g`).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch{toast('Copie refusée par le navigateur')}};
