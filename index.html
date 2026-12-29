@@ -554,6 +554,13 @@ $('calB').onclick=()=>{calOn=!calOn;calY=jd.slice(0,7);render()};$('jNow').oncli
 const calGo=n=>{const d=dt(calY+'-01');d.setMonth(d.getMonth()+n);calY=iso(d).slice(0,7);render()};
 $('calP').onclick=()=>calGo(-1);$('calN').onclick=()=>calGo(1);
 for(const s of['jqR','yzR'])$(s).append(...Object.entries(REPAS).map(([v,t])=>el('option',{value:v,textContent:t})));$('yzR').append(el('option',{value:'',textContent:'Ne pas ajouter'}));
+// glisser dans le journal : doigt vers la droite = jour d'après, vers la gauche = jour d'avant (les bords restent au geste retour d'iOS)
+{let t0=null;const stop=()=>t0=null;
+addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length===1&&view==='journal'&&!D[cur]&&!document.querySelector('dialog[open]')&&!e.target.closest?.('#cal,#toast')&&t.clientX>24&&t.clientX<innerWidth-24?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
+addEventListener('touchcancel',stop,{passive:true});
+addEventListener('touchend',e=>{const o=t0,t=e.changedTouches[0];stop();if(!o||e.touches.length)return;const x=t.clientX-o.x,y=t.clientY-o.y;if(Math.abs(x)<60||Math.abs(x)<2*Math.abs(y)||Date.now()-o.t>800)return;
+  const n=x>0?1:-1;jd=plus(jd,n);calY=jd.slice(0,7);render();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const i of['jSum','jr'])$(i).animate([{transform:`translateX(${-40*n}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true})}
 // minuit passé pendant que l'app dormait : on suit le jour
 let auj=iso(Date.now());addEventListener('visibilitychange',()=>{const n=iso(Date.now());if(document.hidden||n===auj)return;if(jd===auj)jd=n;auj=n;if(view==='journal'&&!document.querySelector('dialog[open]'))render()});
 addEventListener('storage',e=>{if(e.key==='bc-journal'&&e.newValue){J=jLoad();if(view==='journal')render()}});
