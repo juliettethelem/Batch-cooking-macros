@@ -610,7 +610,7 @@ $('dX').onclick=()=>dlg.close();dlg.onclose=()=>{stop();busy++};
 /* synchro entre les deux téléphones : Firestore en REST, compte commun.
    Un document par plat (d_), jour de journal (j_profil_date), objectif (g_profil) et repas habituel (h_).
    S = {uid, rt, cur, base:{id:{v,u}}, pend} : base = dernière version commune, sert à fusionner les changements des deux côtés */
-const FB={key:'',pid:''};
+const FB={key:'AIzaSyCFoDYeMDxKHsu7zTFVA3Fq24BSWalkWNk',pid:'batch-cooking-fdf84'};
 let S=null;try{S=FB.key?JSON.parse(localStorage.getItem('bc-sync')||'null'):null}catch{}
 const sSave=()=>{try{S?localStorage.setItem('bc-sync',JSON.stringify(S)):localStorage.removeItem('bc-sync')}catch{}};
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
