@@ -442,7 +442,14 @@ $('res').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 addEventListener('storage',e=>{if(e.key!=='bc-dishes'||!e.newValue||dirty.size)return;try{const o=JSON.parse(e.newValue);D={};for(const i in o)D[i]=norm(o[i]);D[cur]?typing()?late=true:render():pick()}catch{}});
 
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  // mise à jour : vérifiée au lancement et à chaque retour dans l'app, appliquée dès qu'aucune saisie n'est en cours
+  const sw=navigator.serviceWorker;let had=!!sw.controller,due=false;
+  const apply=()=>{if(due&&!typing()&&!document.querySelector('dialog[open]')){due=false;location.reload()}};
+  sw.addEventListener('controllerchange',()=>{if(had){due=true;apply()}had=true});
+  sw.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
+  setInterval(apply,2000);
+}
 
 /* chargement */
 const pick=()=>{loaded=true;open(D[cur]?cur:D[ui.cur]?ui.cur:view||place());ui.cur=cur};
