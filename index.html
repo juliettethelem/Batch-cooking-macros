@@ -70,7 +70,10 @@ button:disabled{opacity:.5;cursor:default}
 .x{padding:0;border-color:transparent;font-size:22px;color:var(--soft)}
 .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.w label>span{display:block;font-weight:600;margin-bottom:4px}
 section h2:not(:first-child){margin-top:30px}
-#eatW,#yazW{margin-top:30px}#yaz{margin:10px 0 0}#yaz div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:5px 0}#yaz div:last-child{border-bottom:1px solid var(--line)}#yaz dd{margin:0;font:800 19px/1.3 Gabarito,sans-serif}#yazM{margin-top:8px}#eaten{list-style:none;padding:0;margin:0}#eaten li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:36px;font-size:15px;line-height:1.3}#eaten .q{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}#eaten small{color:var(--soft);font-size:14px}#eaten .v{flex:none}
+#eatW{margin-top:30px}#eatH{font-size:14px;margin-bottom:8px}
+#yz table{width:100%;border-collapse:collapse;margin:14px 0 4px}#yz td,#yz th{border-top:1px solid var(--line);padding:7px 0;text-align:end;font-weight:400}#yz tr>:first-child{text-align:start}#yz thead th{border:0;font-size:14px;color:var(--soft);padding:0 0 4px}#yz td:nth-child(2){font:800 21px/1.3 Gabarito,sans-serif}#yz td:last-child{color:var(--soft);font-size:15px}#yzM{margin-top:10px}
+#eaten .v{border:0;padding:0 4px;min-height:36px;font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--soft)}
+#eaten{list-style:none;padding:0;margin:0}#eaten li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:36px;font-size:15px;line-height:1.3}#eaten .q{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}#eaten small{color:var(--soft);font-size:14px}#eaten .v{flex:none}
 #eaten select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;height:32px;padding:0 6px}
 #eaten .ico{border:0;padding:0;min-height:34px;width:28px;flex:none;color:var(--soft);display:grid;place-items:center;font-size:20px;font-weight:400}#eaten .ico+.ico{margin-left:-4px}
 
@@ -126,8 +129,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <div class="w"><label><span>Poids sur la balance</span><div class="f"><input id="full" inputmode="decimal" autocomplete="off">g</div></label>
 <label><span>Dont récipient vide</span><div class="f"><input id="tare" inputmode="decimal" autocomplete="off" placeholder="0">g</div></label></div>
 <p class="note" id="net"></p>
-<div id="yazW"><h2>Fiche Yazio</h2><p class="note">Pour 100 g cuits. Crée un aliment avec ces valeurs dans Yazio, puis encode le poids que tu manges.</p><dl id="yaz"></dl><p class="note" id="yazM"></p></div>
-<div id="eatW"><h2>Parts déjà mangées</h2><ul id="eaten"></ul></div>
+<div id="eatW"><h2>Parts déjà mangées</h2><p class="note" id="eatH">Touche les grammes d'une part pour revoir quoi mettre dans Yazio.</p><ul id="eaten"></ul></div>
 <h2>Étapes de la recette</h2>
 <ol id="steps"></ol><div class="row"><button id="addS">Ajouter une étape</button><button id="okS" class="solid">Enregistrer</button></div>
 <h2>Ce plat</h2>
@@ -135,6 +137,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <p class="note" id="sync" role="status" style="margin-top:14px"></p>
 <p class="note" style="font-size:14px">Données : table Ciqual 2025 (Anses) pour les aliments bruts, <a href="https://world.openfoodfacts.org" style="color:var(--link)">Open Food Facts</a> (licence ODbL) pour les produits, version du 24 décembre 2026.</p>
 </div></section></main>
+<dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p></dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="top"><h2 id="dT">Ajouter un produit</h2><button id="dX">Fermer</button></div>
 <div id="cam" hidden><video id="vid" playsinline muted></video></div>
 <div class="row"><button id="live">Ouvrir la caméra</button><label class="pic">Photo du code-barres<input type="file" id="fBar" accept="image/*"></label><label class="pic" id="labB" hidden>Photo de l'étiquette<input type="file" id="fLab" accept="image/*"></label></div>
@@ -316,6 +319,14 @@ const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('
   $('quick').replaceChildren(...q.map(n=>el('button',{textContent:n+' kcal',onclick:()=>{ui[m]=String(n);$('val').value=n;changed()}})))};
 const changed=()=>{ticks.clear();keep();show()};
 let eatEd=null;
+/* pop-up d'une part : valeurs de la part et pour 100 g cuits */
+const yazio=e=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/c.net;
+  const no=[['k','Kcal'],...MAC].map(([k,l])=>[l,c.ing.filter(i=>i[k]==null)]).filter(x=>x[1].length);
+  $('yzS').textContent=(d.name||'Plat sans nom')+(who[e.w]?', part de '+(e.w==='c'?'quelqu’un d’autre':who[e.w]):'');$('yzG').textContent='Part de '+f0(e.g)+' g';
+  $('yzB').replaceChildren(...[['k','Énergie','kcal'],['p','Protéines','g'],['c','Glucides','g'],['f','Lipides','g'],['fb','Fibres','g']].map(([k,l,u])=>el('tr',{},el('td',{textContent:l}),el('td',{textContent:(k==='k'?f0:f1)(per(k)*e.g/100)+' '+u}),el('td',{textContent:f1(per(k))+' '+u}))));
+  $('yzM').textContent=no.map(([l,i])=>`${l[0].toUpperCase()+l.slice(1)} ${/^(Prot|fib|Kcal)/.test(l)?'inconnues, comptées':'inconnus, comptés'} à 0 : ${i.map(x=>x.n||'sans nom').join(', ')}.`).join(' ');$('yzM').hidden=!no.length;
+  $('yz').showModal()};
+$('yzX').onclick=()=>$('yz').close();$('yz').onclick=e=>{if(e.target===$('yz'))$('yz').close()};
 const show=()=>{
   const d=D[cur],c=calc(d),{p,net,left}=c,ok=p!=null&&p>0&&c.ing.length>0,ratio=ok?p/net:0,kc=c.kcal*ratio;
   $('ask').textContent=ui.m==='g'?'Taille de ta portion':'Kcal que tu veux manger';
@@ -338,17 +349,13 @@ const show=()=>{
   $('acts').hidden=!!need;
   $('tot').textContent=c.ing.length?`Total : ${f0(c.kcal)} kcal`:'';
   $('net').textContent=net?`Nourriture cuite : ${f0(net)} g`+(c.kcal?`, soit ${f0(c.kcal/net*100)} kcal pour 100 g.`:'.'):'Si tu pèses directement dans la cocotte, indique aussi son poids à vide.';
-  $('yazW').hidden=!(net&&c.kcal);
-  if(net&&c.kcal){const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/net,no=[['k','Kcal'],...MAC].map(([k,l])=>[l,c.ing.filter(i=>i[k]==null)]).filter(x=>x[1].length);
-    $('yaz').replaceChildren(...[['k','Énergie','kcal'],['p','Protéines','g'],['c','Glucides','g'],['f','Lipides','g'],['fb','Fibres','g']].map(([k,l,u])=>el('div',{},el('dt',{textContent:l}),el('dd',{textContent:f1(per(k))+' '+u}))));
-    $('yazM').textContent=no.map(([l,i])=>`${l[0].toUpperCase()+l.slice(1)} ${/^(Prot|fib|Kcal)/.test(l)?'inconnues, comptées':'inconnus, comptés'} à 0 : ${i.map(x=>x.n||'sans nom').join(', ')}.`).join(' ');$('yazM').hidden=!no.length}
   $('eatW').hidden=!d.eaten.length;
   for(const w in who)$('log'+w.toUpperCase()).textContent=who[w];
   const kc1=n=>c.kcal&&net?f0(c.kcal*n/net)+' kcal':'';
   $('eaten').replaceChildren(...d.eaten.map((e,x)=>{const ico=(l,p,f)=>{const b=el('button',{className:'ico',...p,onclick:f});b.setAttribute('aria-label',l);return b};
     let n=el('b',{textContent:who[e.w]||'Qui ?'});
     if(eatEd===x){n=el('select',{id:'eatQ',onchange:()=>{e.w=n.value;eatEd=null;save();show()},onblur:()=>{if(eatEd===x){eatEd=null;show()}}},...(e.w?[]:[['','Qui ?']]).concat(Object.entries(who)).map(([v,t])=>el('option',{value:v,textContent:t})));n.value=e.w||'';n.setAttribute('aria-label','Qui a mangé cette part')}
-    return el('li',{},el('div',{className:'q'},n,el('small',{hidden:eatEd===x,textContent:new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})),el('span',{className:'v',textContent:f0(e.g)+' g'+(kc1(e.g)&&', '+kc1(e.g))}),
+    return el('li',{},el('div',{className:'q'},n,el('small',{hidden:eatEd===x,textContent:new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})),el('button',{className:'v',onclick:()=>yazio(e),textContent:f0(e.g)+' g'+(kc1(e.g)&&', '+kc1(e.g))}),
       ico('Modifier la personne',{innerHTML:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14l.8-3.4L11 2.4l2.6 2.6-8.2 8.2zM9.4 4l2.6 2.6"/></svg>'},()=>{eatEd=x;show();$('eatQ').focus()}),
       ico('Retirer cette part',{textContent:'×'},()=>{eatEd=null;undoable('Part retirée',()=>d.eaten.splice(x,1))}))}));
 };
@@ -369,7 +376,7 @@ for(const f of['full','tare'])$(f).oninput=e=>{D[cur][f]=num(e.target.value);sav
 $('add').onclick=()=>{D[cur].ings.push(blank());save();rows();$('ings').lastChild.querySelector('input').focus()};
 $('val').oninput=e=>{ui[ui.m]=e.target.value;changed()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}};
-for(const w in who)$('log'+w.toUpperCase()).onclick=()=>{const p=calc(D[cur]).p;undoable(`${f0(p)} g notés pour ${who[w]}`,()=>{D[cur].eaten.push({g:Math.round(p*10)/10,t:Date.now(),w})})};
+for(const w in who)$('log'+w.toUpperCase()).onclick=()=>{const p=calc(D[cur]).p;undoable(`${f0(p)} g notés pour ${who[w]}`,()=>{D[cur].eaten.push({g:Math.round(p*10)/10,t:Date.now(),w})});yazio(D[cur].eaten.at(-1))};
 
 $('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
 $('copy').onclick=async()=>{const c=calc(D[cur]);const t=`${label(D[cur])} (${f0(c.p)} g)\n`+c.ing.map(i=>`${i.n||'Sans nom'} : ${fg(i.g*c.p/c.net)} g`).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch{toast('Copie refusée par le navigateur')}};
