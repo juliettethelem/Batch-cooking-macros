@@ -307,7 +307,7 @@ const homeUi=()=>{names0=names();if(!isView(view))view='existantes';const rec=of
   if(rec)l=same(rec).map(id=>el('li',{},go(id,day(D[id]),'',left(D[id],calc(D[id])),frzTxt([id]))));
   else if(view==='en-cours'){none='Rien au frigo pour le moment.';fz=ids().filter(id=>D[id].frz?.length);l=ids().filter(id=>{const c=calc(D[id]);return!D[id].fin&&(!c.net||c.left>=1)}).map(id=>el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),left(D[id],calc(D[id])))))}
   else if(view==='existantes'){none='Aucune recette pour le moment.';
-    l=recs().map(id=>{const b=el('button',{textContent:'Recuisiner',onclick:()=>recook(id)});b.setAttribute('aria-label','Recuisiner '+(D[id].name||'ce plat'));return el('li',{},go('recette-'+id,D[id].name||'Plat sans nom',ref(id),'',frzTxt(same(id))),b)})}
+    l=recs().map(id=>{const b=el('button',{textContent:'Recuisiner',onclick:()=>recook(id)});b.setAttribute('aria-label','Recuisiner '+(D[id].name||'ce plat'));return el('li',{},go('recette-'+id,D[id].name||'Plat sans nom',ref(id)),b)})}
   $('hFr').hidden=view!=='en-cours';$('src').hidden=view!=='sauvegarde';$('hFz').hidden=!fz.length;$('hFzL').replaceChildren(...fz.map(id=>{const e=D[id].frz,n=e.reduce((s,x)=>s+x.n,0);return el('li',{},go(id,D[id].name||'Plat sans nom',day(D[id]),el('span',{className:'r'},el('b',{textContent:n+(n>1?' parts':' part')}),el('small',{textContent:e.length>1?e.map(x=>`${x.n} × ${fg(x.g)} g`).join(', '):`de ${fg(e[0].g)} g`}))))}));$('save').hidden=view!=='sauvegarde';$('hList').replaceChildren(...l);$('hNone').textContent=none;$('hNone').hidden=!none||l.length>0};
 const render=()=>{
   const d=D[cur];late=false;tabs();
