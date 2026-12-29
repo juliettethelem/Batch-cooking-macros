@@ -65,7 +65,7 @@ button:disabled{opacity:.5;cursor:default}
 .x{padding:0;border-color:transparent;font-size:22px;color:var(--soft)}
 .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.w label>span{display:block;font-weight:600;margin-bottom:4px}
 section h2:not(:first-child){margin-top:30px}
-#eatW,#frzW{margin-bottom:26px}
+#frzW{margin-bottom:26px}
 #frz{list-style:none;padding:0;margin:8px 0 12px}#frz:empty{margin:0}#frz li{border-top:1px solid var(--line);padding:8px 0}#frz li:last-child{border-bottom:1px solid var(--line)}#frz .l{display:flex;align-items:center;gap:8px}#frz .q{flex:1}#frz .q small{display:block;color:var(--soft);font-size:14px;line-height:1.3}#frz .l button{flex:none;font-size:15px;padding:6px 12px}#frz .l .ico{border:0;padding:0;width:28px;color:var(--soft);font-size:20px;font-weight:400}#frz .row{margin:8px 0 4px}
 #frzF{margin:10px 0 0}#frzF .row{margin-top:12px}
 #rc .f{margin-top:4px}#rc label>span{font-weight:600}#rcF{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;margin:14px 0}#rc select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;min-height:46px;width:100%;padding:0 8px;margin-top:4px}
@@ -139,8 +139,8 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 <section id="recipe" class="band"><div class="in">
 <div id="frzW"><h2 id="frzT">Au congélateur</h2><ul id="frz"></ul><button id="frzB">Mettre au congélateur</button>
 <div id="frzF" hidden><div class="w"><label><span>Nombre de parts</span><div class="f"><input id="frzN" inputmode="numeric" autocomplete="off"></div></label><label><span>Poids par part</span><div class="f"><input id="frzG" inputmode="decimal" autocomplete="off">g</div></label></div><div class="row"><button id="frzO" class="solid">Enregistrer</button><button id="frzA">Annuler</button></div></div></div>
-<div id="eatW"><h2>Parts déjà mangées</h2><ul id="eaten"></ul></div>
 <div id="plis">
+<details class="pli" id="eatW"><summary><h2>Parts déjà mangées</h2><span class="chev"></span></summary><div><ul id="eaten"></ul></div></details>
 <details class="pli"><summary><h2>Ingrédients du plat entier</h2><span class="chev"></span></summary><div>
 <div id="ings"></div>
 <div class="row" style="margin-top:12px"><button id="add" aria-label="Ajouter un ingrédient">Ajouter</button><button id="scan" class="sun" aria-label="Scanner un produit">Scanner</button><button id="okI" class="solid">Enregistrer</button><span id="tot" class="note"></span></div>
@@ -148,7 +148,7 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 <details class="pli" id="pliS"><summary><h2>Étapes de la recette</h2><span class="chev"></span></summary><div>
 <ol id="steps"></ol><div class="row"><button id="addS">Ajouter une étape</button><button id="okS" class="solid">Enregistrer</button></div>
 </div></details>
-<details class="pli"><summary><h2>Poids une fois cuit</h2><span class="chev"></span></summary><div>
+<details class="pli" id="pliP"><summary><h2>Poids une fois cuit</h2><span class="chev"></span></summary><div>
 <div class="w"><label><span>Poids sur la balance</span><div class="f"><input id="full" inputmode="decimal" autocomplete="off">g</div></label>
 <label><span>Dont récipient vide</span><div class="f"><input id="tare" inputmode="decimal" autocomplete="off" placeholder="0">g</div></label></div>
 <p class="note" id="net"></p>
@@ -213,8 +213,8 @@ const calc=d=>{
   return{ing,kcal,tare,net,left,p,miss:ing.filter(i=>!hasK(i))}};
 
 /* sauvegarde */
-const status=t=>$('sync').textContent=t;
-const okMsg=()=>D[cur]?.br?'Pas encore sauvegardé : valide le plat pour le garder.':local?'Enregistré sur cet appareil.':'Enregistré. Tu retrouves tes plats sur ton téléphone et ton ordinateur.';
+const status=t=>$('sync').textContent=D[cur]?.br&&t==='Enregistrement…'?'':t;
+const okMsg=()=>D[cur]?.br?'':local?'Enregistré sur cet appareil.':'Enregistré. Tu retrouves tes plats sur ton téléphone et ton ordinateur.';
 const push=id=>{
   clearTimeout(timers[id]);
   if(local){try{localStorage.setItem('bc-dishes',JSON.stringify(D));dirty.delete(id);status(okMsg())}catch{status("Impossible d'enregistrer sur cet appareil.")}return}
@@ -346,7 +346,7 @@ const render=()=>{
 const place=()=>{let h=location.hash.slice(1);if(!D[h]&&(!h||!isView(h)))try{h=sessionStorage.getItem('bc-cur')||''}catch{}return h};
 // plat en préparation : tout est déplié ; une fois validé : menus repliés
 const plis=[...document.querySelectorAll('.pli')];
-const setup=on=>{$('main').classList.toggle('setup',on);$('chef').hidden=!on;$('repos').hidden=on;on?$('recipe').firstElementChild.prepend($('dayW')):$('name').after($('dayW'));for(const p of plis){p.open=on;p.firstElementChild.tabIndex=on?-1:0}};
+const setup=on=>{$('main').classList.toggle('setup',on);$('chef').hidden=!on;$('repos').hidden=on;on?$('recipe').firstElementChild.prepend($('dayW')):$('name').after($('dayW'));const av=on?$('pliP'):null;if($('pliS').nextElementSibling!==av)$('plis').insertBefore($('pliS'),av);for(const p of plis){p.open=on;p.firstElementChild.tabIndex=on?-1:0}};
 for(const p of plis)p.addEventListener('toggle',()=>{if(p.open)p.querySelectorAll('textarea').forEach(grow)});
 $('okP').onclick=()=>{const d=D[cur],c=calc(d);if(!c.ing.length)return toast("Ajoute les ingrédients et leur poids");if(!(c.net>0)){toast('Indique le poids du plat une fois cuit');return $('full').focus()}
   delete d.br;if(!d.li)$('okI').click();if(!d.ls&&d.s?.some(x=>x.trim()))$('okS').click();save(cur,true);setup(false);scrollTo(0,0)};
@@ -455,7 +455,7 @@ const again=(id,ings,adapt)=>{const d=D[id];create({name:d.name,tare:d.tare,s:[.
 let rcId=null;
 const scaled=()=>{const l=D[rcId].ings,x=+$('rcI').value,v=num($('rcG').value),k=v>0?v/l[x].g:1;return{k,ings:l.map((i,n)=>({...i,g:i.g==null||k===1?i.g:n===x?v:i.g*k>=10?Math.round(i.g*k):Math.round(i.g*k*10)/10}))}};
 const rcShow=()=>{$('rcG').placeholder=fi(D[rcId].ings[+$('rcI').value].g);$('rcL').replaceChildren(...scaled().ings.filter(i=>i.n.trim()||i.g>0).map(i=>el('li',{},el('span',{textContent:i.n||'Sans nom'}),el('b',{textContent:i.g!=null?fg(i.g)+' g':''}))))};
-const recook=id=>{const l=D[id].ings.map((i,x)=>[i,x]).filter(([i])=>i.g>0);if(!l.length)return again(id);rcId=id;$('rcS').textContent=`${D[id].name||'Plat sans nom'}, d’après la version du ${day(D[id])}. Laisse vide pour garder les mêmes quantités.`.replace('du Sans date','sans date');
+const recook=id=>{const l=D[id].ings.map((i,x)=>[i,x]).filter(([i])=>i.g>0);if(!l.length)return again(id);rcId=id;$('rcS').textContent=`${D[id].name||'Plat sans nom'}`;
   $('rcI').replaceChildren(...l.map(([i,x])=>el('option',{value:x,textContent:i.n||'Sans nom'})));$('rcG').value='';rcShow();$('rc').showModal()};
 $('rcG').oninput=rcShow;$('rcI').onchange=()=>{$('rcG').value='';rcShow()};$('rcX').onclick=()=>$('rc').close();
 $('rcO').onclick=()=>{if(!D[rcId])return $('rc').close();const {k,ings}=scaled();$('rc').close();again(rcId,ings,k!==1)};
