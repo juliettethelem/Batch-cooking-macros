@@ -331,6 +331,11 @@ const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g'};
 const changed=()=>{ticks.clear();keep();show()};
 let eatEd=null,frzEd=null;
+// frigo vide = plat fini ; il se rouvre si on retire ce qui l'avait vidé
+const vide=d=>calc({...d,fin:false}).left<1;
+const autoFin=d=>{if(vide(d))d.fin=true};
+const retire=(d,fn)=>{const v=d.fin&&vide(d);fn();if(v&&!vide(d))d.fin=false};
+
 const parts=e=>`${e.n} part${e.n>1?'s':''} de ${fg(e.g)} g`;
 
 /* pop-up d'une part : valeurs de la part et pour 100 g cuits */
@@ -365,8 +370,8 @@ const show=()=>{
   $('tot').textContent=c.ing.length?`Total : ${f0(c.kcal)} kcal`:'';
   $('net').textContent=net?`Nourriture cuite : ${f0(net)} g`+(c.kcal?`, soit ${f0(c.kcal/net*100)} kcal pour 100 g.`:'.'):'Si tu pèses directement dans la cocotte, indique aussi son poids à vide.';
   $('eatW').hidden=!d.eaten.length;
-  const fz=d.frz||[];$('frzW').hidden=!net;$('frzT').hidden=!fz.length&&$('frzF').hidden;
-  $('frz').replaceChildren(...fz.map((e,x)=>{const a=el('button',{textContent:frzEd===x?'Annuler':'Sortir une part',onclick:()=>{frzEd=frzEd===x?null:x;show()}}),b=el('button',{className:'ico',textContent:'×',onclick:()=>{frzEd=null;undoable('Parts retirées du congélateur',()=>d.frz.splice(x,1))}});b.setAttribute('aria-label','Retirer du congélateur');
+  const fz=d.frz||[];if(d.fin)$('frzF').hidden=true;$('frzB').hidden=d.fin||!$('frzF').hidden;$('frzW').hidden=!net||d.fin&&!fz.length;$('frzT').hidden=!fz.length&&$('frzF').hidden;
+  $('frz').replaceChildren(...fz.map((e,x)=>{const a=el('button',{textContent:frzEd===x?'Annuler':'Sortir une part',onclick:()=>{frzEd=frzEd===x?null:x;show()}}),b=el('button',{className:'ico',textContent:'×',onclick:()=>{frzEd=null;undoable('Parts retirées du congélateur',()=>retire(d,()=>d.frz.splice(x,1)))}});b.setAttribute('aria-label','Retirer du congélateur');
     return el('li',{},el('div',{className:'l'},el('span',{className:'q'},el('b',{textContent:parts(e)}),el('small',{textContent:[c.kcal&&f0(c.kcal*e.g/net)+' kcal la part',e.t&&'le '+new Date(e.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})].filter(Boolean).join(', ')})),a,b),
       ...(frzEd===x?[el('div',{className:'row'},el('span',{textContent:'Qui la mange ?'}),...Object.keys(who).map(w=>el('button',{className:'sun',textContent:who[w],onclick:()=>yazio({g:e.g,t:Date.now(),w},true,x)})))]:[]))}));
   for(const w in who)$('log'+w.toUpperCase()).textContent=who[w];
@@ -376,7 +381,7 @@ const show=()=>{
     if(eatEd===x){n=el('select',{id:'eatQ',onchange:()=>{e.w=n.value;eatEd=null;save();show()},onblur:()=>{if(eatEd===x){eatEd=null;show()}}},...(e.w?[]:[['','Qui ?']]).concat(Object.entries(who)).map(([v,t])=>el('option',{value:v,textContent:t})));n.value=e.w||'';n.setAttribute('aria-label','Qui a mangé cette part')}
     return el('li',{},el('div',{className:'q'},n,el('small',{hidden:eatEd===x,textContent:new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})),el('button',{className:'v',onclick:()=>yazio(e),textContent:f0(e.g)+' g'+(kc1(e.g)&&', '+kc1(e.g))}),
       ico('Modifier la personne',{innerHTML:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 14l.8-3.4L11 2.4l2.6 2.6-8.2 8.2zM9.4 4l2.6 2.6"/></svg>'},()=>{eatEd=x;show();$('eatQ').focus()}),
-      ico('Retirer cette part',{textContent:'×'},()=>{eatEd=null;undoable(e.z?'Part remise au congélateur':'Part retirée',()=>{d.eaten.splice(x,1);if(e.z){const o=(d.frz||=[]).find(o=>o.t===e.z&&o.g===e.g);o?o.n++:d.frz.push({n:1,g:e.g,t:e.z})}})}))}));
+      ico('Retirer cette part',{textContent:'×'},()=>{eatEd=null;undoable(e.z?'Part remise au congélateur':'Part retirée',()=>retire(d,()=>{d.eaten.splice(x,1);if(e.z){const o=(d.frz||=[]).find(o=>o.t===e.z&&o.g===e.g);o?o.n++:d.frz.push({n:1,g:e.g,t:e.z})}}))}))}));
 };
 
 /* actions */
@@ -396,11 +401,11 @@ $('add').onclick=()=>{D[cur].ings.push(blank());save();rows();$('ings').lastChil
 $('val').oninput=e=>{ui[ui.m]=e.target.value;changed()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}};
 for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
-$('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur)undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}`,()=>{const d=D[cur];const z=n.fz!=null&&d.frz[n.fz]?.t;d.eaten.push({...n.e,t:Date.now(),...(z?{z}:{})});if(n.fz!=null&&d.frz[n.fz]){frzEd=null;if(!--d.frz[n.fz].n)d.frz.splice(n.fz,1)}})};
-const frzOpen=on=>{$('frzF').hidden=!on;$('frzB').hidden=on;$('frzN').value=$('frzG').value='';if(cur)show()};
+$('yzOk').onclick=()=>{const n=yzNew;$('yz').close();if(n&&n.id===cur){const d=D[cur];undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}${!d.fin&&vide({...d,eaten:n.fz!=null?d.eaten:[...d.eaten,n.e]})?', plat fini':''}`,()=>{const z=n.fz!=null&&d.frz[n.fz]?.t;d.eaten.push({...n.e,t:Date.now(),...(z?{z}:{})});if(n.fz!=null&&d.frz[n.fz]){frzEd=null;if(!--d.frz[n.fz].n)d.frz.splice(n.fz,1)}autoFin(d)})}};
+const frzOpen=on=>{$('frzF').hidden=!on;$('frzN').value=$('frzG').value='';if(cur)show()};
 $('frzB').onclick=()=>{frzOpen(true);$('frzN').focus()};$('frzA').onclick=()=>frzOpen(false);
 $('frzO').onclick=()=>{const n=Math.round(num($('frzN').value)||0),g=num($('frzG').value);if(!n){toast('Indique le nombre de parts');return $('frzN').focus()}if(!g){toast('Indique le poids par part');return $('frzG').focus()}
-  const d=D[cur],over=!d.fin&&n*g>calc(d).left+.5;frzOpen(false);undoable(over?'Noté, mais c’est plus que ce qu’il restait dans le plat':`${parts({n,g})} au congélateur`,()=>{const e=(d.frz||=[]).find(e=>e.g===g&&iso(e.t)===iso(Date.now()));e?e.n+=n:d.frz.push({n,g,t:Date.now()})})};
+  const d=D[cur],over=!d.fin&&n*g>calc(d).left+.5;frzOpen(false);undoable(over?'Noté, mais c’est plus que ce qu’il restait dans le plat':`${parts({n,g})} au congélateur`,()=>{const e=(d.frz||=[]).find(e=>e.g===g&&iso(e.t)===iso(Date.now()));e?e.n+=n:d.frz.push({n,g,t:Date.now()});autoFin(d)})};
 
 $('reop').onclick=$('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
 $('copy').onclick=async()=>{const c=calc(D[cur]);const t=`${label(D[cur])} (${f0(c.p)} g)\n`+c.ing.map(i=>`${i.n||'Sans nom'} : ${fg(i.g*c.p/c.net)} g`).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch{toast('Copie refusée par le navigateur')}};
