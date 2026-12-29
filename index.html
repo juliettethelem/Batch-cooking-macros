@@ -54,7 +54,7 @@ button:disabled{opacity:.5;cursor:default}
 #val{flex:1;border:0;background:none;padding:8px 16px;font:800 40px/1.1 Gabarito,sans-serif;width:100%;color:#2a0f0b}
 .big{font-weight:800;font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 4px}
 .warn{background:#fff;color:#8e1c10;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}
-#out{list-style:none;margin:16px 0;padding:0}
+#out{list-style:none;margin:0 0 14px;padding:0}#prt{margin-top:18px;border-bottom:1px solid #ffffff55}#prt summary{border-color:#ffffff55}
 #out label{display:flex;gap:12px;align-items:center;min-height:46px;padding:6px 0;border-top:1px solid #ffffff55;cursor:pointer}
 #out span{flex:1;overflow-wrap:anywhere}#out small{display:block;font-size:14px;line-height:1.3}#out b{font:800 24px Gabarito,sans-serif;white-space:nowrap}
 #out input{width:22px;height:22px;accent-color:#ffd23f;flex:none}#out :checked~*{opacity:.65;text-decoration:line-through}
@@ -65,7 +65,7 @@ button:disabled{opacity:.5;cursor:default}
 .x{padding:0;border-color:transparent;font-size:22px;color:var(--soft)}
 .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.w label>span{display:block;font-weight:600;margin-bottom:4px}
 section h2:not(:first-child){margin-top:30px}
-#frzW{margin-bottom:26px}
+#frzW{margin-bottom:26px}#sync:empty{display:none}#acts{margin-top:16px}.setup #okI.solid,.setup #okS.solid{display:none}
 #frz{list-style:none;padding:0;margin:8px 0 12px}#frz:empty{margin:0}#frz li{border-top:1px solid var(--line);padding:8px 0}#frz li:last-child{border-bottom:1px solid var(--line)}#frz .l{display:flex;align-items:center;gap:8px}#frz .q{flex:1}#frz .q small{display:block;color:var(--soft);font-size:14px;line-height:1.3}#frz .l button{flex:none;font-size:15px;padding:6px 12px}#frz .l .ico{border:0;padding:0;width:28px;color:var(--soft);font-size:20px;font-weight:400}#frz .row{margin:8px 0 4px}
 #frzF{margin:10px 0 0}#frzF .row{margin-top:12px}
 #rc .f{margin-top:4px}#rc label>span{font-weight:600}#rcF{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;margin:14px 0}#rc select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;min-height:46px;width:100%;padding:0 8px;margin-top:4px}
@@ -132,9 +132,9 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 </div>
 <div>
 <p id="lead"></p><p class="big" id="big"></p><p id="sub"></p><p id="mTot"></p><p class="warn" id="warn" hidden></p>
-<ul id="out"></ul>
 <div id="acts"><p>Qui mange cette part ?</p><div class="row" style="margin:8px 0 10px"><button id="logA" class="sun"></button><button id="logB" class="sun"></button><button id="logC" class="sun"></button></div>
-<div class="row"><button id="copy">Copier la liste</button></div></div>
+</div>
+<details class="pli" id="prt"><summary><h2>Ingrédients de ta part</h2><span class="chev"></span></summary><div><ul id="out"></ul><div class="row"><button id="copy">Copier la liste</button></div></div></details>
 </div></div></section>
 <section id="recipe" class="band"><div class="in">
 <div id="frzW"><h2 id="frzT">Au congélateur</h2><ul id="frz"></ul><button id="frzB">Mettre au congélateur</button>
@@ -213,17 +213,17 @@ const calc=d=>{
   return{ing,kcal,tare,net,left,p,miss:ing.filter(i=>!hasK(i))}};
 
 /* sauvegarde */
-const status=t=>$('sync').textContent=D[cur]?.br&&t==='Enregistrement…'?'':t;
-const okMsg=()=>D[cur]?.br?'':local?'Enregistré sur cet appareil.':'Enregistré. Tu retrouves tes plats sur ton téléphone et ton ordinateur.';
+// sous le plat : rien quand tout va bien, seulement les problèmes d'enregistrement
+const status=t=>$('sync').textContent=t;
 const push=id=>{
   clearTimeout(timers[id]);
-  if(local){try{localStorage.setItem('bc-dishes',JSON.stringify(D));dirty.delete(id);status(okMsg())}catch{status("Impossible d'enregistrer sur cet appareil.")}return}
+  if(local){try{localStorage.setItem('bc-dishes',JSON.stringify(D));dirty.delete(id);status('')}catch{status("Impossible d'enregistrer sur cet appareil.")}return}
   if(!col)return;
   const n=seq[id],copy=D[id]?JSON.parse(JSON.stringify(D[id])):null;
   chain[id]=(chain[id]||Promise.resolve()).then(()=>copy?col.doc(id).set(copy):col.doc(id).delete())
-   .then(()=>{if(seq[id]===n){dirty.delete(id);status(okMsg())}})
+   .then(()=>{if(seq[id]===n){dirty.delete(id);status('')}})
    .catch(()=>{status('Pas encore enregistré, nouvel essai dans quelques secondes.');clearTimeout(timers[id]);timers[id]=setTimeout(()=>push(id),6000)})};
-const save=(id=cur,now)=>{dirty.add(id);seq[id]=(seq[id]||0)+1;status('Enregistrement…');clearTimeout(timers[id]);if(now)push(id);else timers[id]=setTimeout(()=>push(id),600)};
+const save=(id=cur,now)=>{dirty.add(id);seq[id]=(seq[id]||0)+1;clearTimeout(timers[id]);if(now)push(id);else timers[id]=setTimeout(()=>push(id),600)};
 addEventListener('visibilitychange',()=>{if(document.hidden)dirty.forEach(push)});
 
 /* affichage */
@@ -342,7 +342,7 @@ const render=()=>{
   $('main').hidden=$('name').hidden=$('dayW').hidden=!d;$('h1').hidden=!!d;$('empty').hidden=!!d||loaded;if(d)for(const i of['home','cta','again','back','muscle','gour','jTop','jPim','calB'])$(i).hidden=true;if(d)document.body.classList.remove('accueil')
   if(!d){if(loaded)homeUi();return}
   names0=names();if(d.ings.some(g=>g.n&&noMac(g)))loadFoods();
-  $('name').value=d.name;$('day').value=d.d||'';$('full').value=fi(d.full);$('tare').value=fi(d.tare);rows();steps();mode();show();status(dirty.has(cur)?'Enregistrement…':okMsg())};
+  $('name').value=d.name;$('day').value=d.d||'';$('full').value=fi(d.full);$('tare').value=fi(d.tare);rows();steps();mode();show();if(!dirty.has(cur))status('')};
 const place=()=>{let h=location.hash.slice(1);if(!D[h]&&(!h||!isView(h)))try{h=sessionStorage.getItem('bc-cur')||''}catch{}return h};
 // plat en préparation : tout est déplié ; une fois validé : menus repliés
 const plis=[...document.querySelectorAll('.pli')];
@@ -405,7 +405,7 @@ const show=()=>{
   if(ok){const m=MAC.map(([k,l])=>{const h=c.ing.filter(i=>i[k]!=null);return h.length&&`${l} ${h.length<c.ing.length?'≥ ':''}${f0(h.reduce((s,i)=>s+i.g*i[k]/100,0)*ratio)} g`}).filter(Boolean).join(', ');$('mTot').textContent=m}else $('mTot').textContent='';
   $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
   $('out').replaceChildren(...(need?[]:c.ing.map((i,x)=>{const t=el('input',{type:'checkbox',id:'t'+x,checked:ticks.has(x),onchange:e=>e.target.checked?ticks.add(x):ticks.delete(x)});return el('li',{},el('label',{},t,el('span',{textContent:i.n||'Sans nom'},el('small',{textContent:[i.k!=null&&f0(i.g*ratio*i.k/100)+' kcal',short(i,i.g*ratio/100)].filter(Boolean).join(', ')})),el('b',{textContent:fg(i.g*ratio)+' g'})))})));
-  $('acts').hidden=!!need;
+  $('acts').hidden=$('prt').hidden=!!need;
   $('tot').textContent=c.ing.length?`Total : ${f0(c.kcal)} kcal`:'';
   $('net').textContent=net?`Nourriture cuite : ${f0(net)} g`+(c.kcal?`, soit ${f0(c.kcal/net*100)} kcal pour 100 g.`:'.'):'Si tu pèses directement dans la cocotte, indique aussi son poids à vide.';
   $('eatW').hidden=!d.eaten.length;
