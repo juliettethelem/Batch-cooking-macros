@@ -99,8 +99,8 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 #jSum{margin:16px 0 8px}#jSum .h{display:flex;justify-content:space-between;align-items:center;gap:10px}#jSum .h button{min-height:38px;padding:4px 12px;font-size:15px;flex:none}#jDay{font-weight:600}#jDay::first-letter{text-transform:uppercase}
 #jK{font:800 44px/1.05 Gabarito,sans-serif;margin-top:8px}#jK span{font-size:20px;font-weight:600}.bar{height:10px;border-radius:5px;background:#ffffff40;overflow:hidden;margin:8px 0}.bar::before{content:"";display:block;height:100%;border-radius:5px;width:var(--w,0);background:var(--sun)}
 #jM{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;font-size:14px;line-height:1.3}#jM b{display:block;font:800 18px/1.2 Gabarito,sans-serif}#jM .bar{height:5px;margin:5px 0 0}
-#jr .rep{display:flex;align-items:center;gap:10px;margin-top:26px}#jr .rep:first-child{margin-top:0}#jr .rep h2{flex:1;font-size:22px;margin:0}#jr .rep span{color:var(--soft);font-size:15px;white-space:nowrap}#jr .rep button{min-height:38px;padding:4px 12px;font-size:15px}#jr ul{margin-top:8px}#jr li{gap:4px}#home #jr .go{min-height:48px;padding:7px 4px}#home #jr .go b{font-size:16px;font-weight:600}#home #jr .r b{font:800 17px/1.2 Gabarito,sans-serif}#home #jr .ico{border:0;padding:0;width:32px;min-height:40px;font-size:20px;font-weight:400;color:var(--soft)}
-#ja .f{margin-bottom:10px}#ja h3{font:800 18px/1.2 Gabarito,sans-serif;margin:18px 0 6px}#ja ul{list-style:none;margin:0;padding:0}#ja li{border-top:1px solid var(--line)}#ja li button{border:0;border-radius:8px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;font-weight:400;padding:8px 2px;line-height:1.3}#ja small{display:block;color:var(--soft);font-size:14px}#ja li b{white-space:nowrap;flex:none}#ja span{overflow-wrap:anywhere}
+#jr .rep{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}#jr .rep:last-of-type{border-bottom:1px solid var(--line)}#jr .tete{flex:1;display:flex;align-items:center;gap:12px;border:0;padding:4px 0;text-align:start;opacity:1;font-weight:400}#jr .tete h2{font-size:20px;margin:0}#jr .kc{margin-left:auto;color:var(--soft);font-size:15px;white-space:nowrap}#jr .chev{width:8px;height:8px}#jr .rep>button:last-child{min-height:38px;padding:4px 12px;font-size:15px}#jr ul{margin:0 0 6px}#home #jr li:last-child{border-bottom:0}#jr li{gap:4px}#home #jr .go{min-height:48px;padding:7px 4px}#home #jr .go b{font-size:16px;font-weight:600}#home #jr .r b{font:800 17px/1.2 Gabarito,sans-serif}#home #jr .ico{border:0;padding:0;width:32px;min-height:40px;font-size:20px;font-weight:400;color:var(--soft)}
+#ja .f{margin-bottom:10px}#jaP{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:10px;padding-right:20px}#ja h3{font:800 18px/1.2 Gabarito,sans-serif;margin:18px 0 6px}#ja ul{list-style:none;margin:0;padding:0}#ja li{border-top:1px solid var(--line)}#ja li button{border:0;border-radius:8px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;font-weight:400;padding:8px 2px;line-height:1.3}#ja small{display:block;color:var(--soft);font-size:14px}#ja li b{white-space:nowrap;flex:none}#ja span{overflow-wrap:anywhere}
 .ch{display:block;margin-top:14px}.ch>span{display:block;font-weight:600;margin-bottom:4px}.ch select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;min-height:46px;width:100%;padding:0 8px}
 #jqV{margin-top:12px}dialog .fin{display:grid;gap:10px;margin-top:16px}#jo .w{margin:14px 0 0}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -159,7 +159,7 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 <dialog id="rc" aria-labelledby="rcT"><div class="top"><h2 id="rcT">Recuisiner</h2><button id="rcX">Annuler</button></div><p id="rcS"></p><div id="rcF"><label><span>J'ai</span><div class="f"><input id="rcG" inputmode="decimal" autocomplete="off">g</div></label><label><span>de</span><select id="rcI"></select></label></div><ul id="rcL"></ul><button id="rcO" class="sun" style="width:100%;margin-top:16px">Recuisiner</button></dialog>
 <dialog id="br" aria-labelledby="brT"><div class="top"><h2 id="brT">Sauvegarder ?</h2><button id="brX">Annuler</button></div><p id="brS"></p><div style="display:grid;gap:10px;margin-top:16px"><button id="brO" class="sun">Sauvegarder</button><button id="brN">Ne pas sauvegarder</button></div></dialog>
 <dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p><label class="ch" id="yzJ"><span>Dans mon journal</span><select id="yzR"></select></label><button id="yzOk" class="sun" style="width:100%;margin-top:16px">Valider la portion</button></dialog>
-<dialog id="ja" aria-labelledby="jaT"><div class="top"><h2 id="jaT"></h2><button id="jaX">Fermer</button></div><div class="f"><input id="jaQ" autocomplete="off" placeholder="Chercher un plat ou un aliment" aria-label="Chercher un plat ou un aliment"></div><div class="row"><button id="jaS" class="sun">Scanner</button><button id="jaM">Saisir à la main</button></div><div id="jaL"></div></dialog>
+<dialog id="ja" aria-labelledby="jaT"><div class="top"><h2 id="jaT"></h2><button id="jaX">Fermer</button></div><div class="f"><input id="jaQ" autocomplete="off" placeholder="Chercher un plat ou un aliment" aria-label="Chercher un plat ou un aliment"></div><div class="row"><button id="jaS" class="sun">Scanner</button><button id="jaM">Saisir à la main</button></div><button id="jaP" aria-expanded="false">Plats en cours<span class="chev"></span></button><div id="jaL"></div></dialog>
 <dialog id="jq" aria-labelledby="jqT"><div class="top"><h2 id="jqT" style="overflow-wrap:anywhere"></h2><button id="jqX">Annuler</button></div><p class="note" id="jqS"></p><form id="jqF"><label class="ch"><span>Quantité mangée</span><div class="f"><input id="jqG" inputmode="decimal" autocomplete="off">g</div></label><label class="ch"><span>Repas</span><select id="jqR"></select></label><p id="jqV"></p><div class="fin"><button id="jqO" class="sun"></button></div></form></dialog>
 <dialog id="jo" aria-labelledby="joT"><div class="top"><h2 id="joT">Mon objectif par jour</h2><button id="joX">Annuler</button></div><form id="joF"><label class="ch"><span>Calories</span><div class="f"><input id="joK" inputmode="decimal" autocomplete="off">kcal</div></label><div class="w"><label><span>Protéines</span><div class="f"><input id="joP" inputmode="decimal" autocomplete="off">g</div></label><label><span>Glucides</span><div class="f"><input id="joC" inputmode="decimal" autocomplete="off">g</div></label><label><span>Lipides</span><div class="f"><input id="joL" inputmode="decimal" autocomplete="off">g</div></label><label><span>Fibres</span><div class="f"><input id="joB" inputmode="decimal" autocomplete="off">g</div></label></div><p class="note" id="joV" style="margin-top:10px"></p><label class="ch"><span>Ce journal est celui de</span><select id="joW"><option value="a">Ju</option><option value="b">Lio</option></select></label><div class="fin"><button class="sun">Enregistrer</button></div></form></dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="top"><h2 id="dT">Ajouter un produit</h2><button id="dX">Fermer</button></div>
@@ -192,7 +192,7 @@ const jNorm=x=>{x=x&&typeof x==='object'?x:{};const o={who:x.who==='b'?'b':'a',g
   for(const d in x.days||{})if(/^\d{4}-\d\d-\d\d$/.test(d)&&Array.isArray(x.days[d])){const l=x.days[d].filter(e=>e&&REPAS[e.m]&&num(e.g??'')>0).map((e,i)=>({id:String(e.id||d+i),m:e.m,n:String(e.n||'Sans nom'),g:num(e.g),k:v(e.k)||0,p:v(e.p),c:v(e.c),f:v(e.f),fb:v(e.fb),b:String(e.b||''),t:Number(e.t)||0,...(e.l?.i?{l:{i:String(e.l.i),t:Number(e.l.t)}}:{})}));if(l.length)o.days[d]=l}return o};
 const jLoad=()=>{try{return jNorm(JSON.parse(localStorage.getItem('bc-journal')||'{}'))}catch{return jNorm({})}};
 const jSave=()=>{try{localStorage.setItem('bc-journal',JSON.stringify(J))}catch{toast("Le journal n'a pas pu être enregistré sur cet appareil")}};
-let J=jLoad(),jd=iso(Date.now()),calOn=false,scanTo=null;
+let J=jLoad(),jd=iso(Date.now()),calOn=false,scanTo=null;const jOuv=new Set;
 const dirty=new Set,timers={},chain={},seq={};
 try{Object.assign(ui,JSON.parse(localStorage.getItem('bc-ui')||'{}'))}catch{}delete ui.cur;delete ui.sr;delete ui.so;
 /* qui a mangé : e.w vaut 'a', 'b', 'c' ou '' (pas encore attribué) */
@@ -355,7 +355,7 @@ const open=v=>{v=v||'';
   // on quitte un brouillon : vide, il disparaît ; sinon on demande
   if(D[cur]?.br&&v!==cur){if(rien(D[cur])){const id=cur;delete D[id];save(id,true)}
     else return ask(v)}
-  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view){scrollTo(0,0);ui.g=ui.k='';if(w==='journal'&&(id!==cur||view!==w)){jd=iso(Date.now());calOn=false}}cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
+  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view){scrollTo(0,0);ui.g=ui.k='';if(w==='journal'&&(id!==cur||view!==w)){jd=iso(Date.now());calOn=false;jOuv.clear()}}cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
   if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=stepsOn=frzEd=null;frzOpen(false);ticks.clear();keep();const d=D[id];if(d){const c=calc(d);setup(!(c.ing.length&&c.net>0))}render()};
 const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g'};
@@ -424,7 +424,8 @@ const show=()=>{
 let tt,undo;
 const toast=(t,u)=>{$('tT').textContent=t;undo=u;$('tU').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)};
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
-const act=(t,id,fn)=>{const d=id&&D[id]?JSON.stringify(D[id]):null,j=JSON.stringify(J);fn();ticks.clear();jSave();if(d)save(id,true);render();toast(t,()=>{J=JSON.parse(j);jSave();if(d){D[id]=JSON.parse(d);save(id,true)}render()})};
+// t vide : pas de bannière (on vient d'encoder, la croix suffit pour retirer)
+const act=(t,id,fn)=>{const d=id&&D[id]?JSON.stringify(D[id]):null,j=JSON.stringify(J);fn();ticks.clear();jSave();if(d)save(id,true);render();if(!t){$('toast').hidden=true;undo=null;return}toast(t,()=>{J=JSON.parse(j);jSave();if(d){D[id]=JSON.parse(d);save(id,true)}render()})};
 const undoable=(t,fn)=>act(t,cur,fn);
 const blank=()=>({n:'',g:null,k:null,p:null,c:null,f:null,fb:null,b:''});
 const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,br:true,...d,d:iso(Date.now()),t:Date.now()};cur=id;ui.g=ui.k='';save(id,true);open(id);if(!D[id].name)$('name').focus()};
@@ -438,11 +439,11 @@ $('add').onclick=()=>{D[cur].ings.push(blank());save();rows();$('ings').lastChil
 $('val').oninput=e=>{ui[ui.m]=e.target.value;changed()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}};
 for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
-$('yzOk').onclick=()=>{const n=yzNew,rep=n?.e.w===J.who?$('yzR').value:'';$('yz').close();if(n&&n.id===cur){const d=D[cur];undoable(`${f0(n.e.g)} g notés pour ${who[n.e.w]}${!d.fin&&vide({...d,eaten:n.fz!=null?d.eaten:[...d.eaten,n.e]})?', plat fini':''}`,()=>{const t=Date.now(),v=per100(d);frzEd=null;mange(cur,{...n.e,t},n.fz);if(rep)jAdd(iso(t),rep,{n:d.name||'Plat sans nom',...v,g:n.e.g},{i:cur,t})})}};
+$('yzOk').onclick=()=>{const n=yzNew,rep=n?.e.w===J.who?$('yzR').value:'';$('yz').close();if(n&&n.id===cur){const d=D[cur];undoable('',()=>{const t=Date.now(),v=per100(d);frzEd=null;mange(cur,{...n.e,t},n.fz);if(rep)jAdd(iso(t),rep,{n:d.name||'Plat sans nom',...v,g:n.e.g},{i:cur,t})})}};
 const frzOpen=on=>{$('frzF').hidden=!on;$('frzN').value=$('frzG').value='';if(cur)show()};
 $('frzB').onclick=()=>{frzOpen(true);$('frzN').focus()};$('frzA').onclick=()=>frzOpen(false);
 $('frzO').onclick=()=>{const n=Math.round(num($('frzN').value)||0),g=num($('frzG').value);if(!n){toast('Indique le nombre de parts');return $('frzN').focus()}if(!g){toast('Indique le poids par part');return $('frzG').focus()}
-  const d=D[cur],over=!d.fin&&n*g>calc(d).left+.5;frzOpen(false);undoable(over?'Noté, mais c’est plus que ce qu’il restait dans le plat':`${parts({n,g})} au congélateur`,()=>{const e=(d.frz||=[]).find(e=>e.g===g&&iso(e.t)===iso(Date.now()));e?e.n+=n:d.frz.push({n,g,t:Date.now()});autoFin(d)})};
+  const d=D[cur],over=!d.fin&&n*g>calc(d).left+.5;frzOpen(false);undoable('',()=>{const e=(d.frz||=[]).find(e=>e.g===g&&iso(e.t)===iso(Date.now()));e?e.n+=n:d.frz.push({n,g,t:Date.now()});autoFin(d)});if(over)toast('Noté, mais c’est plus que ce qu’il restait dans le plat')};
 
 $('reop').onclick=$('fin').onclick=()=>{const on=!D[cur].fin;undoable(on?'Plat marqué comme fini':'Plat rouvert',()=>{D[cur].fin=on})};
 $('copy').onclick=async()=>{const c=calc(D[cur]);const t=`${label(D[cur])} (${f0(c.p)} g)\n`+c.ing.map(i=>`${i.n||'Sans nom'} : ${fg(i.g*c.p/c.net)} g`).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste copiée')}catch{toast('Copie refusée par le navigateur')}};
@@ -484,13 +485,14 @@ const jUi=()=>{const l=J.days[jd]||[],s=tot(l),G=J.goal,now=iso(Date.now()),y=jd
   const left=Math.round(G.k||0)-Math.round(s.k);$('jR').textContent=left>=0?`Reste ${f0(left)} kcal`:`${f0(-left)} kcal au-dessus de l'objectif`;
   $('jM').replaceChildren(...[['p','Protéines'],['c','Glucides'],['f','Lipides'],['fb','Fibres']].map(([k,t])=>{const b=el('div',{className:'bar',hidden:!G[k]});b.style.setProperty('--w',pct(s[k],G[k]));return el('div',{},t,el('b',{textContent:f0(s[k])+' g'}),G[k]?`sur ${f0(G[k])} g`:'',b)}));
   $('jr').replaceChildren(...Object.entries(REPAS).flatMap(([m,t])=>{const x=l.filter(e=>e.m===m),add=el('button',{textContent:'Ajouter',onclick:()=>jaOpen(m)});add.setAttribute('aria-label','Ajouter : '+t);
-    return[el('div',{className:'rep'},el('h2',{textContent:t}),el('span',{textContent:x.length?f0(tot(x).k)+' kcal':''}),add),el('ul',{hidden:!x.length},...x.map(e=>{const del=el('button',{className:'ico',textContent:'×',onclick:()=>jRm(e)});del.setAttribute('aria-label','Retirer '+e.n);
+    const on=jOuv.has(m)&&x.length>0,tete=el('button',{className:'tete',disabled:!x.length,id:'rep-'+m,onclick:()=>{on?jOuv.delete(m):jOuv.add(m);render();$('rep-'+m).focus()}},el('h2',{textContent:t}),...(x.length?[el('span',{className:'chev'}),el('span',{className:'kc',textContent:f0(tot(x).k)+' kcal'})]:[]));if(x.length)tete.setAttribute('aria-expanded',on);
+      return[el('div',{className:'rep'},tete,add),el('ul',{hidden:!on},...x.map(e=>{const del=el('button',{className:'ico',textContent:'×',onclick:()=>jRm(e)});del.setAttribute('aria-label','Retirer '+e.n);
       return el('li',{},el('button',{className:'go',onclick:()=>jqOpen({...e,edit:e})},el('span',{},el('b',{textContent:e.n}),el('small',{textContent:[fg(e.g)+' g',short(e,e.g/100)].filter(Boolean).join(', ')})),el('span',{className:'r'},el('b',{textContent:f0(e.k*e.g/100)}),el('small',{textContent:'kcal'}))),del)}))]}))};
 const part=e=>e.l&&D[e.l.i]?.eaten.find(x=>x.t===e.l.t);
 const jRm=e=>{const p=part(e);act(p?p.z?'Retiré, part remise au congélateur':'Retiré, part remise dans le plat':'Retiré du journal',p?e.l.i:null,()=>{if(p)enleve(e.l.i,p);jDel(jd,e.id)})};
 /* ajouter : choix du plat ou de l'aliment, puis quantité */
-let jaM='p',jq=null;
-const jaOpen=m=>{jaM=m;$('jaT').textContent=REPAS[m];$('jaQ').value='';names0=names();loadFoods();for(const i of ids())fibres(i);jaShow();$('ja').showModal();$('ja').scrollTop=0;$('jaT').focus?.()};
+let jaM='p',jq=null,jaOn=false;
+const jaOpen=m=>{jaM=m;$('jaT').textContent=REPAS[m];$('jaQ').value='';jaOn=false;names0=names();loadFoods();for(const i of ids())fibres(i);jaShow();$('ja').showModal();$('ja').scrollTop=0;$('jaT').focus?.()};
 const jaShow=()=>{const q=$('jaQ').value.trim(),w=words(q),ok=n=>w.every(x=>key(n).includes(x)),name=i=>D[i].name||'Plat sans nom',out=[],used=new Set;
   const li=(n,sub,right,fn)=>el('li',{},el('button',{type:'button',onclick:()=>{$('ja').close();fn()}},el('span',{textContent:n},el('small',{textContent:sub})),el('b',{textContent:right})));
   const sec=(t,l)=>{if(l.length)out.push(el('h3',{textContent:t}),el('ul',{},...l))};
@@ -499,13 +501,13 @@ const jaShow=()=>{const q=$('jaQ').value.trim(),w=words(q),ok=n=>w.every(x=>key(
   const fr=all.filter(i=>calc(D[i]).left>=1),fz=all.filter(i=>D[i].frz?.length);for(const i of[...fr,...fz])used.add(key(name(i)));
   sec('Au frigo',fr.filter(i=>ok(name(i))).map(i=>li(name(i),`${day(D[i])}, reste ${f0(calc(D[i]).left)} g`,kc(i),plat(i))));
   sec('Au congélateur',fz.filter(i=>ok(name(i))).flatMap(i=>D[i].frz.map((e,x)=>li(name(i),parts(e),f0(per100(D[i]).k*e.g/100)+' kcal la part',plat(i,{g:e.g,fz:x})))));
-  const seen=new Set;sec('Mes autres recettes',all.filter(i=>{const k=key(name(i));if(used.has(k)||seen.has(k)||!ok(name(i)))return false;seen.add(k);return true}).map(i=>li(name(i),'Valeurs du '+day(D[i]),kc(i),()=>jqOpen({n:name(i),...per100(D[i]),de:i}))));
+  const seen=new Set;if(q)sec('Mes autres recettes',all.filter(i=>{const k=key(name(i));if(used.has(k)||seen.has(k)||!ok(name(i)))return false;seen.add(k);return true}).map(i=>li(name(i),'Valeurs du '+day(D[i]),kc(i),()=>jqOpen({n:name(i),...per100(D[i]),de:i}))));
   const food=x=>li(x.n,[x.src,short(x)].filter(Boolean).join(', '),f0(x.k)+' kcal',()=>jqOpen({n:x.n,k:x.k,p:x.p,c:x.c,f:x.f,fb:x.fb,b:x.b}));
   if(q.length>1)sec('Aliments',find(q).filter(x=>x.k!=null).map(food));
-  else{const rec=new Map;for(const d of Object.keys(J.days).sort().reverse())for(const e of[...J.days[d]].reverse())if(!e.l&&!rec.has(key(e.n))&&!all.some(i=>key(name(i))===key(e.n)))rec.set(key(e.n),e);sec('Mangés récemment',[...rec.values()].slice(0,8).map(food))}
+  $('jaP').hidden=!!q;$('jaP').setAttribute('aria-expanded',jaOn);if(!q&&!jaOn)out.length=0;else if(!q&&!out.length)out.push(el('p',{className:'note',style:'margin-top:14px',textContent:'Aucun plat en cours.'}));
   if(!out.length&&q.length>1)out.push(el('p',{className:'note',style:'margin-top:14px',textContent:'Rien trouvé. Scanne le produit ou saisis-le à la main.'}));
   $('jaL').replaceChildren(...out)};
-$('jaQ').oninput=jaShow;$('jaX').onclick=()=>$('ja').close();
+$('jaQ').oninput=jaShow;$('jaP').onclick=()=>{jaOn=!jaOn;jaShow()};$('jaX').onclick=()=>$('ja').close();
 const jScan=cam=>{$('ja').close();scanTo={d:jd,m:jaM};scanUi();reset();dlg.showModal();stop();if(cam){if(!$('live').hidden)camera()}else{$('lab').hidden=false;$('lN').value=$('jaQ').value.trim();$('pack').hidden=true;$('lN').focus()}};
 $('jaS').onclick=()=>jScan(true);$('jaM').onclick=()=>jScan(false);
 // x : aliment ou plat ; x.dish : prise dans ce plat ; x.fz : lot congelé ; x.edit : ligne à modifier
@@ -514,9 +516,9 @@ const jqOpen=x=>{jq=x;const p=x.edit&&part(x.edit),lock=x.fz!=null||!!p?.z;$('jq
 const jqShow=()=>{const g=num($('jqG').value)||0,x=jq;$('jqV').textContent=g?[f0(x.k*g/100)+' kcal',short(x,g/100),x.fb!=null&&f1(x.fb*g/100)+' g fibres'].filter(Boolean).join(', '):`${f0(x.k)} kcal pour 100 g`};
 $('jqG').oninput=jqShow;$('jqX').onclick=()=>$('jq').close();
 $('jqF').onsubmit=ev=>{ev.preventDefault();const x=jq,g=num($('jqG').value),m=$('jqR').value;if(!(g>0)){toast('Indique la quantité mangée');return $('jqG').focus()}$('jq').close();
-  if(x.edit){const e=x.edit,p=part(e);return act('Modifié',p?e.l.i:null,()=>{const o=J.days[jd]?.find(y=>y.id===e.id);if(!o)return;o.m=m;if(g!==e.g){o.g=g;if(p){const d=D[e.l.i];retire(d,()=>{p.g=g});autoFin(d)}}})}
+  if(x.edit){const e=x.edit,p=part(e);return act('',p?e.l.i:null,()=>{const o=J.days[jd]?.find(y=>y.id===e.id);if(!o)return;o.m=m;if(g!==e.g){o.g=g;if(p){const d=D[e.l.i];retire(d,()=>{p.g=g});autoFin(d)}}})}
   const i=x.dish,o=D[i||x.de];if(i&&!o)return;if(o)Object.assign(x,per100(o));
-  act(`${x.n} ajouté`,i||null,()=>{let l;if(i){const now=Date.now(),t=jd===iso(now)?now:dt(jd).getTime()+now%3600000;mange(i,{g,t,w:J.who},x.fz);l={i,t}}jAdd(jd,m,{...x,g},l)})};
+  act('',i||null,()=>{let l;if(i){const now=Date.now(),t=jd===iso(now)?now:dt(jd).getTime()+now%3600000;mange(i,{g,t,w:J.who},x.fz);l={i,t}}jAdd(jd,m,{...x,g},l)})};
 /* objectif */
 const JO={k:'joK',p:'joP',c:'joC',f:'joL',fb:'joB'};
 const joShow=()=>{const v=k=>num($(JO[k]).value)||0,t=4*v('p')+4*v('c')+9*v('f');$('joV').textContent=t?`Protéines, glucides et lipides font ${f0(t)} kcal.`:'Tu peux laisser vide ce que tu ne suis pas.'};
@@ -571,10 +573,10 @@ $('fLab').onchange=async e=>{const f=e.target.files[0];if(!f||!sample)return;sto
 $('lab').onsubmit=e=>{e.preventDefault();const n=$('lN').value.trim(),k=num($('lK').value);if(!n||k==null)return msg('Indique au moins le nom et les kcal.');
   if(scanTo&&!(num($('lG').value)>0)){msg('Indique la quantité mangée.');return $('lG').focus()}
   const g={n,g:num($('lG').value),k,p:num($('lP').value),c:num($('lC').value),f:num($('lF').value),fb:num($('lH').value),b:found?.b||''};
-  if(scanTo){const {d,m}=scanTo;act(n+' ajouté',null,()=>jAdd(d,m,g));if(e.submitter?.value==='next'){reset();msg(n+' ajouté.');if(!$('live').hidden)camera()}else dlg.close();return}
+  if(scanTo){const {d,m}=scanTo;act('',null,()=>jAdd(d,m,g));if(e.submitter?.value==='next'){reset();msg(n+' ajouté.');if(!$('live').hidden)camera()}else dlg.close();return}
   const d=D[cur],at=d.ings.findIndex(i=>!i.n&&i.g==null&&i.k==null);
   at<0?d.ings.push(g):d.ings[at]=g;save(cur,true);names0=names();rows();show();
-  if(e.submitter?.value==='next'){reset();msg(n+' ajouté.');if(!$('live').hidden)camera()}else{dlg.close();toast(n+' ajouté')}};
+  if(e.submitter?.value==='next'){reset();msg(n+' ajouté.');if(!$('live').hidden)camera()}else dlg.close()};
 const scanUi=()=>{$('lGT').textContent=scanTo?'Quantité mangée':'Quantité mise dans le plat';$('lOk').textContent=scanTo?'Ajouter au journal':'Ajouter au plat'};
 $('scan').onclick=()=>{scanTo=null;scanUi();reset();dlg.showModal();stop();if(!$('live').hidden)camera()};
 $('dX').onclick=()=>dlg.close();dlg.onclose=()=>{stop();busy++};
