@@ -129,7 +129,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 <div id="plis">
 <details class="pli"><summary><h2>Ingrédients du plat entier</h2><span class="chev"></span></summary><div>
 <div id="ings"></div>
-<div class="row" style="margin-top:12px"><button id="scan" class="sun">Scanner un produit</button><button id="add">Ajouter un ingrédient</button><button id="okI" class="solid">Enregistrer</button><span id="tot" class="note"></span></div>
+<div class="row" style="margin-top:12px"><button id="add" aria-label="Ajouter un ingrédient">Ajouter</button><button id="scan" class="sun" aria-label="Scanner un produit">Scanner</button><button id="okI" class="solid">Enregistrer</button><span id="tot" class="note"></span></div>
 </div></details>
 <details class="pli" id="pliS"><summary><h2>Étapes de la recette</h2><span class="chev"></span></summary><div>
 <ol id="steps"></ol><div class="row"><button id="addS">Ajouter une étape</button><button id="okS" class="solid">Enregistrer</button></div>
@@ -385,7 +385,7 @@ const toast=(t,u)=>{$('tT').textContent=t;undo=u;$('tU').hidden=!u;$('toast').hi
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
 const undoable=(t,fn)=>{const id=cur,old=JSON.stringify(D[id]);fn();ticks.clear();save(id,true);render();toast(t,()=>{D[id]=JSON.parse(old);save(id,true);render()})};
 const blank=()=>({n:'',g:null,k:null,p:null,c:null,f:null,fb:null,b:''});
-const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank(),blank(),blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,...d,d:iso(Date.now()),t:Date.now()};cur=id;save(id,true);open(id);if(!D[id].name)$('name').focus()};
+const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,...d,d:iso(Date.now()),t:Date.now()};cur=id;save(id,true);open(id);if(!D[id].name)$('name').focus()};
 $('new').onclick=()=>create();$('toHome').onclick=()=>open('');$('back').onclick=()=>open('existantes');$('again').onclick=()=>recook(ofRec(view));
 $('cta').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)open(v)};
 
