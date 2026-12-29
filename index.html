@@ -293,7 +293,7 @@ const ref=id=>{for(const i of same(id)){const c=calc(D[i]);if(!(c.net>0&&c.kcal)
   return (h.length?`${h.length<c.ing.length?'≥ ':''}${f1(h.reduce((s,x)=>s+x.g*x.p,0)/c.net)} g prot., `:'')+`${f0(c.kcal/c.net*100)} kcal pour 100\u00a0g`}return ''};
 const homeUi=()=>{names0=names();if(!isView(view))view='existantes';const rec=ofRec(view);
   document.body.classList.toggle('accueil',!view);$('h1').textContent=rec?D[rec].name||'Plat sans nom':VIEWS[view];
-  $('bar').hidden=!view;$('muscle').hidden=!!view;$('gour').hidden=view!=='existantes';$('chef').hidden=$('repos').hidden=true;$('back').hidden=!rec;$('cta').hidden=!!view;$('again').hidden=!rec;$('home').hidden=!view;
+  $('bar').hidden=!view;$('muscle').hidden=!!view;$('gour').hidden=view!=='existantes';$('chef').hidden=true;$('repos').hidden=view!=='en-cours';$('back').hidden=!rec;$('cta').hidden=!!view;$('again').hidden=!rec;$('home').hidden=!view;
   const go=(to,a,b,c)=>el('button',{className:'go',onclick:()=>open(to)},el('span',{},el('b',{textContent:a}),b?el('small',{textContent:b}):''),c||'');
   const left=(d,c)=>el('span',{className:'r'},...(!c.net?[el('small',{textContent:'à compléter'})]:c.left>=1?[el('b',{textContent:f0(c.left)+' g'}),el('small',{textContent:c.kcal?f0(c.kcal*c.left/c.net)+' kcal':'reste'})]:[el('small',{textContent:'fini'})]));
   let l=[],none='';
