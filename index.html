@@ -332,7 +332,7 @@ const open=v=>{v=v||'';
   // on quitte un brouillon : vide, il disparaît ; sinon on demande
   if(D[cur]?.br&&v!==cur){if(rien(D[cur])){const id=cur;delete D[id];save(id,true)}
     else return ask(v)}
-  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view)scrollTo(0,0);cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
+  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view){scrollTo(0,0);ui.g=ui.k=''}cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
   if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=stepsOn=frzEd=null;frzOpen(false);ticks.clear();keep();const d=D[id];if(d){const c=calc(d);setup(!(c.ing.length&&c.net>0))}render()};
 const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g'};
@@ -400,7 +400,7 @@ const toast=(t,u)=>{$('tT').textContent=t;undo=u;$('tU').hidden=!u;$('toast').hi
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
 const undoable=(t,fn)=>{const id=cur,old=JSON.stringify(D[id]);fn();ticks.clear();save(id,true);render();toast(t,()=>{D[id]=JSON.parse(old);save(id,true);render()})};
 const blank=()=>({n:'',g:null,k:null,p:null,c:null,f:null,fb:null,b:''});
-const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,br:true,...d,d:iso(Date.now()),t:Date.now()};cur=id;save(id,true);open(id);if(!D[id].name)$('name').focus()};
+const create=(d={})=>{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);D[id]={name:'',ings:[blank()],full:null,tare:null,eaten:[],frz:[],s:[],li:false,ls:false,fin:false,br:true,...d,d:iso(Date.now()),t:Date.now()};cur=id;ui.g=ui.k='';save(id,true);open(id);if(!D[id].name)$('name').focus()};
 $('new').onclick=()=>create();$('toHome').onclick=()=>open('');$('back').onclick=()=>open('existantes');$('again').onclick=()=>recook(ofRec(view));
 $('cta').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v)open(v)};
 
