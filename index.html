@@ -29,12 +29,7 @@ button:disabled{opacity:.5;cursor:default}
 .sun{background:var(--sun);color:#2a0f0b;border-color:var(--sun)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #top{position:relative;z-index:3}#bar{position:relative}
-#pick{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#a52012;border-color:#fff}
 .chev{width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}[aria-expanded=true]>.chev{transform:rotate(225deg) translate(-2px,-2px)}
-#menu{position:absolute;top:calc(100% + 8px);left:0;width:min(420px,100%);max-height:70vh;overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 12px 36px #0006;padding:8px}
-#menu button{border:0;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;border-radius:8px;padding:10px 12px}
-#menu button:hover,#menu [aria-current]{background:light-dark(#fbe6e2,#48251f)}#menu :focus-visible{outline-color:var(--link);outline-offset:-2px}
-#menu .rec>span:first-child{overflow-wrap:anywhere}#menu .sub{padding:0 0 8px 14px}#menu .sub button{font-weight:400}#menu small{color:var(--soft);font-size:14px;white-space:nowrap}#menu .plus{color:var(--link);font-weight:600!important}#menu .all{border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
 #steps{margin:10px 0 12px;padding:0;list-style:none;counter-reset:s}#steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:0 8px;align-items:start;margin-top:4px}#steps li::before{content:counter(s);font:800 22px/46px Gabarito,sans-serif;color:var(--link)}
 .solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #steps li.txt{grid-template-columns:22px minmax(0,1fr);margin-top:4px}#steps li.txt::before{font-size:17px;line-height:24px}#steps .txt p{line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
@@ -99,7 +94,7 @@ dialog h2{margin:0}.top{display:flex;justify-content:space-between;align-items:c
 #top{padding-top:calc(24px + env(safe-area-inset-top,0px))}body{padding-bottom:env(safe-area-inset-bottom,0px)}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}dialog{max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}button,label,select{touch-action:manipulation}
 </style></head><body>
 <header id="top" class="band"><div class="in">
-<div id="bar" hidden><button id="pick" aria-expanded="false" aria-controls="menu">Recettes<span class="chev"></span></button><button id="back" hidden>Retour</button><button id="toHome">Accueil</button><div id="menu" hidden></div></div>
+<div id="bar" hidden><button id="back" hidden>Retour</button><button id="toHome">Accueil</button></div>
 <h1 id="h1">Batch Cooking</h1>
 <div id="cta" hidden><button id="new" class="sun">Nouvelle recette</button><button class="w1" data-v="en-cours">En cours</button><button class="w1" data-v="existantes">Recettes existantes</button><button class="lien" data-v="sauvegarde">Sauvegarde</button></div>
 <button id="again" class="sun" hidden>Recuisiner</button>
@@ -205,17 +200,7 @@ const label=d=>(d.name||'Plat sans nom')+(d.d?' · '+day(d):'');
 /* une recette = tous les plats du même nom */
 const same=id=>{const k=key(D[id].name);return k?ids().filter(i=>key(D[i].name)===k):[id]};
 let unfold=null;
-const tabs=()=>{$('bar').hidden=!D[cur]&&!view;if(!$('menu').hidden)menu()};
-const menu=()=>{const seen=new Set,out=[];
-  for(const id of ids()){if(seen.has(id))continue;const g=same(id);g.forEach(i=>seen.add(i));const on=unfold!=null&&g.includes(unfold);
-    const b=el('button',{className:'rec',id:'rec-'+id,onclick:()=>{unfold=on?null:id;menu();$('rec-'+id)?.focus()}},el('span',{textContent:D[id].name||'Plat sans nom'}),el('span',{className:'chev'}));b.setAttribute('aria-expanded',on);out.push(b);
-    if(on)out.push(el('div',{className:'sub'},...g.map(i=>{const c=calc(D[i]),x=el('button',{onclick:()=>{shut();open(i)}},el('span',{textContent:day(D[i])}),el('small',{textContent:c.net?(c.left>=1?`reste ${f0(c.left)} g`:'fini'):'à compléter'}));if(i===cur)x.setAttribute('aria-current','true');return x}),
-      el('button',{className:'plus',textContent:'+ Nouvelle préparation',onclick:()=>{shut();again(id)}})))}
-  $('menu').replaceChildren(...out,el('button',{className:'plus all',textContent:'+ Nouvelle recette',onclick:()=>{shut();create()}}))};
-const shut=()=>{$('menu').hidden=true;$('pick').setAttribute('aria-expanded',false)};
-$('pick').onclick=()=>{if(!$('menu').hidden)return shut();unfold=null;$('menu').hidden=false;$('pick').setAttribute('aria-expanded',true);menu()};
-addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!$('bar').contains(e.target))shut()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){shut();$('pick').focus()}});
+const tabs=()=>{$('bar').hidden=!D[cur]&&!view;};
 
 /* étapes, communes à toutes les préparations de la recette */
 const setSteps=(n,now)=>{const old=JSON.stringify(D[cur].s||[]);for(const i of same(cur)){const o=D[i].s||[];if(i===cur||!o.length||JSON.stringify(o)===old){D[i].s=[...n];D[i].ls=!!D[cur].ls;save(i,now)}}};
@@ -303,9 +288,9 @@ let view='';
 // repère d'une recette : protéines et kcal pour 100 g cuits, d'après la dernière version pesée
 const ref=id=>{for(const i of same(id)){const c=calc(D[i]);if(!(c.net>0&&c.kcal))continue;const h=c.ing.filter(x=>x.p!=null);
   return (h.length?`${h.length<c.ing.length?'≥ ':''}${f1(h.reduce((s,x)=>s+x.g*x.p,0)/c.net)} g prot., `:'')+`${f0(c.kcal/c.net*100)} kcal pour 100\u00a0g`}return ''};
-const homeUi=()=>{shut();names0=names();if(!isView(view))view='existantes';const rec=ofRec(view);
+const homeUi=()=>{names0=names();if(!isView(view))view='existantes';const rec=ofRec(view);
   document.body.classList.toggle('accueil',!view);$('h1').textContent=rec?D[rec].name||'Plat sans nom':VIEWS[view];
-  $('bar').hidden=!view;$('pick').hidden=true;$('back').hidden=!rec;$('cta').hidden=!!view;$('again').hidden=!rec;$('home').hidden=!view;
+  $('bar').hidden=!view;$('back').hidden=!rec;$('cta').hidden=!!view;$('again').hidden=!rec;$('home').hidden=!view;
   const go=(to,a,b,c)=>el('button',{className:'go',onclick:()=>open(to)},el('span',{},el('b',{textContent:a}),b?el('small',{textContent:b}):''),c||'');
   const left=(d,c)=>el('span',{className:'r'},...(!c.net?[el('small',{textContent:'à compléter'})]:c.left>=1?[el('b',{textContent:f0(c.left)+' g'}),el('small',{textContent:c.kcal?f0(c.kcal*c.left/c.net)+' kcal':'reste'})]:[el('small',{textContent:'fini'})]));
   let l=[],none='';
@@ -316,7 +301,7 @@ const homeUi=()=>{shut();names0=names();if(!isView(view))view='existantes';const
   $('save').hidden=view!=='sauvegarde';$('hList').replaceChildren(...l);$('hNone').textContent=none;$('hNone').hidden=!none||l.length>0};
 const render=()=>{
   const d=D[cur];late=false;tabs();
-  $('main').hidden=$('name').hidden=$('dayW').hidden=!d;$('h1').hidden=!!d;$('empty').hidden=!!d||loaded;if(d)for(const i of['home','cta','again','back'])$(i).hidden=true;if(d){document.body.classList.remove('accueil');$('pick').hidden=false}
+  $('main').hidden=$('name').hidden=$('dayW').hidden=!d;$('h1').hidden=!!d;$('empty').hidden=!!d||loaded;if(d)for(const i of['home','cta','again','back'])$(i).hidden=true;if(d)document.body.classList.remove('accueil')
   if(!d){if(loaded)homeUi();return}
   names0=names();if(d.ings.some(g=>g.n&&noMac(g)))loadFoods();
   $('name').value=d.name;$('day').value=d.d||'';$('full').value=fi(d.full);$('tare').value=fi(d.tare);rows();steps();mode();show();status(dirty.has(cur)?'Enregistrement…':okMsg())};
