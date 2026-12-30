@@ -976,7 +976,7 @@ $('dX').onclick=()=>dlg.close();dlg.onclose=()=>{stop();busy++};
 /* synchro entre les deux téléphones : Firestore en REST, compte commun.
    Un document par plat (d_), jour de journal (j_profil_date), objectif (g_profil), calcul du maintien (c_profil) repas habituel (h_) et article de courses (l_).
    S = {uid, rt, cur, base:{id:{v,u}}, pend} : base = dernière version commune, sert à fusionner les changements des deux côtés */
-const FB={key:'AIzaSyCFoDYeMDxKHsu7zTFVA3Fq24BSWalkWNk',pid:'batch-cooking-fdf84',cp:0};
+const FB={key:'AIzaSyCFoDYeMDxKHsu7zTFVA3Fq24BSWalkWNk',pid:'batch-cooking-fdf84',cp:1};
 let S=null;try{S=FB.key?JSON.parse(localStorage.getItem('bc-sync')||'null'):null}catch{}
 // nouveau type de document : l'ancienne version l'ignorait, on relit tout une fois
 // n:4 : l'ancienne version oubliait les repas réglés et les anciens objectifs (g_) et leurs aliments (j_) : on relit ces documents même s'ils n'ont pas bougé
