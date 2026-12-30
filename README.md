@@ -1,4 +1,4 @@
-# Batch Cooking
+# All Things Food
 
 Calculateur de portions pour le batch cooking : on liste les ingrédients d'un plat et son poids cuit, puis on obtient les grammes, kcal et macros de sa part.
 
