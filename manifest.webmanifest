@@ -5,17 +5,17 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#c92a1a",
- "theme_color": "#c92a1a",
+ "background_color": "#f3f5f2",
+ "theme_color": "#f3f5f2",
  "icons": [
   {
-   "src": "icones/chili-192.png",
+   "src": "icones/piment-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icones/chili-512.png",
+   "src": "icones/piment-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
