@@ -156,7 +156,7 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 </div>
 <div>
 <p id="lead"></p><p class="big" id="big"></p><p id="sub"></p><p id="mTot"></p><p class="warn" id="warn" hidden></p>
-<div id="acts"><p>Qui mange cette part ?</p><div class="row" style="margin:8px 0 10px"><button id="logA" class="sun"></button><button id="logB" class="sun"></button><button id="logC" class="sun"></button></div>
+<div id="acts"><label class="ch"><span>Repas du journal</span><select id="repS"></select></label><p style="margin-top:14px">Qui mange cette part ?</p><div class="row" style="margin:8px 0 10px"><button id="logA" class="sun"></button><button id="logB" class="sun"></button><button id="logC" class="sun"></button></div>
 </div>
 <details class="pli" id="prt"><summary><h2>Ingrédients de ta part</h2><span class="chev"></span></summary><div><ul id="out"></ul><div class="row"><button id="copy">Copier la liste</button></div></div></details>
 </div></div></section>
@@ -184,7 +184,7 @@ dialog h2{margin:0}.top button{flex:none}.top{display:flex;justify-content:space
 </div></section></main>
 <dialog id="rc" aria-labelledby="rcT"><div class="top"><h2 id="rcT">Recuisiner</h2><button id="rcX">Annuler</button></div><p id="rcS"></p><div id="rcF"><label><span>J'ai</span><div class="f"><input id="rcG" inputmode="decimal" autocomplete="off">g</div></label><label><span>de</span><select id="rcI"></select></label></div><ul id="rcL"></ul><button id="rcO" class="sun" style="width:100%;margin-top:16px">Recuisiner</button></dialog>
 <dialog id="br" aria-labelledby="brT"><div class="top"><h2 id="brT">Sauvegarder ?</h2><button id="brX">Annuler</button></div><p id="brS"></p><div style="display:grid;gap:10px;margin-top:16px"><button id="brO" class="sun">Sauvegarder</button><button id="brN">Ne pas sauvegarder</button></div></dialog>
-<dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p><label class="ch" id="yzJ"><span>Dans mon journal</span><select id="yzR"></select></label><button id="yzOk" class="sun" style="width:100%;margin-top:16px">Valider la portion</button></dialog>
+<dialog id="yz" aria-labelledby="yzT"><div class="top"><h2 id="yzT">À mettre dans Yazio</h2><button id="yzX">Fermer</button></div><p id="yzS"></p><table><thead><tr><th></th><th id="yzG"></th><th>Pour 100 g</th></tr></thead><tbody id="yzB"></tbody></table><p class="note" id="yzM"></p></dialog>
 <dialog id="ja" aria-labelledby="jaT"><div class="top"><h2 id="jaT"></h2><button id="jaX">Fermer</button></div><div class="f"><input id="jaQ" autocomplete="off" placeholder="Chercher un plat ou un aliment" aria-label="Chercher un plat ou un aliment"></div><div class="row"><button id="jaS" class="sun">Scanner</button><button id="jaM">Saisir à la main</button></div><button id="jaP" aria-expanded="false">Prêt à manger<span class="chev"></span></button><button id="jaH" aria-expanded="false">Repas habituels<span class="chev"></span></button><div id="jaL"></div></dialog>
 <dialog id="jh" aria-labelledby="jhT"><div class="top"><h2 id="jhT">Repas habituel</h2><button id="jhX">Annuler</button></div><form id="jhF"><label class="ch" style="margin-top:0"><span>Nom</span><div class="f"><input id="jhN" autocomplete="off" placeholder="Par exemple : porridge du matin"></div></label><p class="note" id="jhS" style="margin-top:10px"></p><div class="fin"><button class="sun">Enregistrer</button></div></form></dialog>
 <dialog id="jt" aria-labelledby="jtT"><div class="top"><h2 id="jtT">Saisir à la main</h2><button id="jtX">Annuler</button></div><form id="jtF"><label class="ch" style="margin-top:0"><span>Nom</span><div class="f"><input id="jtN" autocomplete="off" placeholder="Par exemple : pizza au resto"></div></label><label class="ch"><span>Calories, au total</span><div class="f"><input id="jtK" inputmode="decimal" autocomplete="off">kcal</div></label><p id="jtE" role="alert" style="margin:6px 0 0;color:var(--link)"></p><p class="note" style="margin:14px 0 0">Le reste est facultatif, au total aussi.</p><div class="w"><label><span>Protéines</span><div class="f"><input id="jtP" inputmode="decimal" autocomplete="off">g</div></label><label><span>Glucides</span><div class="f"><input id="jtC" inputmode="decimal" autocomplete="off">g</div></label><label><span>Lipides</span><div class="f"><input id="jtL" inputmode="decimal" autocomplete="off">g</div></label><label><span>Fibres</span><div class="f"><input id="jtB" inputmode="decimal" autocomplete="off">g</div></label></div><label class="ch"><span>Repas</span><select id="jtR"></select></label><div class="fin"><button class="sun" id="jtO"></button><button type="button" id="jtC1">J’ai les valeurs pour 100 g</button></div></form></dialog>
@@ -214,6 +214,7 @@ const iso=t=>{const d=new Date(t);return[d.getFullYear(),String(d.getMonth()+1).
 let D={},cur=null,ui={m:'g',g:'',k:''},ticks=new Set,db=null,col=null,local=false,loaded=false,late=false;
 // journal (voir plus bas)
 const REPAS={p:'Petit déjeuner',d:'Déjeuner',n:'Dîner',s:'Snack'};
+const repSel=s=>{s.append(...Object.entries(REPAS).map(([v,t])=>el('option',{value:v,textContent:t})),el('option',{value:'',textContent:'Ne pas ajouter au journal'}));return s};
 const repNow=()=>{const h=new Date().getHours();return h<11?'p':h<15?'d':h<18?'s':'n'};
 const JOB={assis:['Assis (bureau, études)',1.5],debout:['Debout (vente, enseignement)',2],bouge:['En mouvement (service, soins)',2.5],physique:['Physique (chantier, manutention)',3.5]};
 const SPORT={muscu:['Musculation',4.5],course:['Course à pied',9],velo:['Vélo',7.5],cardio:['Cardio en salle',6.5],hiit:['HIIT, CrossFit',8],natation:['Natation',6],marche:['Marche rapide, rando',5],yoga:['Yoga, Pilates',2.8],danse:['Danse',5.5],collectif:['Foot, basket, hand',7.5],raquette:['Tennis, padel, badminton',6.5],combat:['Boxe, arts martiaux',7.5],escalade:['Escalade',6.5],autre:['Autre sport',5.5]};
@@ -396,7 +397,7 @@ const open=v=>{v=v||'';
   // on quitte un brouillon : vide, il disparaît ; sinon on demande
   if(D[cur]?.br&&v!==cur){if(rien(D[cur])){const id=cur;delete D[id];save(id,true)}
     else return ask(v)}
-  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view){scrollTo(0,0);ui.g=ui.k='';if(w==='objectifs'&&view!=='maintien'||w==='journal'&&view!=='trajet'||w==='trajet'&&view!=='journal'&&view!=='maintien'||w==='maintien'&&view!=='objectifs'&&view!=='trajet')vu=J.who;if(w==='objectifs')joFill();if(w==='journal'&&(id!==cur||view!==w)){jd=iso(Date.now());calOn=false;jOuv.clear()}}if(w==='maintien'&&view!==w){$('mtDt').value='';mtTout=false}cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
+  const id=D[v]?v:null,w=id||!isView(v)?'':v;if(id!==cur||w!==view){scrollTo(0,0);if(id)$('repS').value=repNow();ui.g=ui.k='';if(w==='objectifs'&&view!=='maintien'||w==='journal'&&view!=='trajet'||w==='trajet'&&view!=='journal'&&view!=='maintien'||w==='maintien'&&view!=='objectifs'&&view!=='trajet')vu=J.who;if(w==='objectifs')joFill();if(w==='journal'&&(id!==cur||view!==w)){jd=iso(Date.now());calOn=false;jOuv.clear()}}if(w==='maintien'&&view!==w){$('mtDt').value='';mtTout=false}cur=id;view=w;const at=id||w;try{sessionStorage.setItem('bc-cur',at)}catch{}
   if(location.hash.slice(1)!==at)location.hash=at;if(id)fibres(id);eatEd=stepsOn=frzEd=null;frzOpen(false);ticks.clear();keep();const d=D[id];if(d){const c=calc(d);setup(!(c.ing.length&&c.net>0))}render()};
 const mode=()=>{const m=ui.m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('val').value=ui[m];$('unit').textContent=m==='k'?'kcal':'g'};
@@ -413,17 +414,16 @@ const retire=(d,fn)=>{const v=d.fin&&vide(d);fn();if(v&&!vide(d))d.fin=false};
 const parts=e=>`${e.n} part${e.n>1?'s':''} de ${fg(e.g)} g`;
 
 /* pop-up d'une part : valeurs de la part et pour 100 g cuits */
-let yzNew=null; // part choisie, pas encore validée
-const yazio=(e,isNew,fz)=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/c.net;
+const yazio=e=>{const d=D[cur],c=calc(d);if(!c.net)return;const per=k=>c.ing.reduce((s,i)=>s+i.g*(i[k]||0),0)/c.net;
   const no=[['k','Kcal'],...MAC].map(([k,l])=>[l,c.ing.filter(i=>i[k]==null)]).filter(x=>x[1].length);
   $('yzS').textContent=(d.name||'Plat sans nom')+(who[e.w]?', part de '+(e.w==='c'?'quelqu’un d’autre':who[e.w]):'');$('yzG').textContent='Part de '+f0(e.g)+' g';
   $('yzB').replaceChildren(...[['k','Énergie','kcal'],['p','Protéines','g'],['c','Glucides','g'],['f','Lipides','g'],['fb','Fibres','g']].map(([k,l,u])=>el('tr',{},el('td',{textContent:l}),el('td',{textContent:(k==='k'?f0:f1)(per(k)*e.g/100)+' '+u}),el('td',{textContent:f1(per(k))+' '+u}))));
   $('yzM').textContent=no.map(([l,i])=>`${l[0].toUpperCase()+l.slice(1)} ${/^(Prot|fib|Kcal)/.test(l)?'inconnues, comptées':'inconnus, comptés'} à 0 : ${i.map(x=>x.n||'sans nom').join(', ')}.`).join(' ');$('yzM').hidden=!no.length;
-  yzNew=isNew?{id:cur,e,fz}:null;$('yzOk').hidden=!isNew;$('yzJ').hidden=!isNew||e.w==='c';$('yzJ').firstElementChild.textContent=e.w===J.who?'Dans mon journal':`Dans le journal de ${who[e.w]}`;$('yzR').value=repNow();$('yzX').textContent=isNew?'Annuler':'Fermer';$('yz').showModal()};
+  $('yz').showModal()};
 $('brX').onclick=()=>$('br').close();
 $('brO').onclick=()=>{$('br').close();const d=D[cur];if(!d)return;delete d.br;save(cur,true);open(brTo);toast('Sauvegardé dans « En cours »')};
 $('brN').onclick=()=>{$('br').close();const id=cur,old=D[id];if(!old)return;delete D[id];save(id,true);open(brTo);toast('Recette non sauvegardée',()=>{D[id]=old;save(id,true);open(id)})};
-$('yzX').onclick=()=>$('yz').close();$('yz').onclose=()=>yzNew=null;$('yz').onclick=e=>{if(e.target===$('yz')&&!yzNew)$('yz').close()};
+$('yzX').onclick=()=>$('yz').close();$('yz').onclick=e=>{if(e.target===$('yz'))$('yz').close()};
 const show=()=>{
   const d=D[cur],c=calc(d),{p,net,left}=c,ok=p!=null&&p>0&&c.ing.length>0,ratio=ok?p/net:0,kc=c.kcal*ratio;
   $('ask').textContent=ui.m==='g'?'Taille de ta portion':'Kcal que tu veux manger';
@@ -450,7 +450,7 @@ const show=()=>{
   const fz=d.frz||[];if(d.fin)$('frzF').hidden=true;$('frzB').hidden=d.fin||!$('frzF').hidden;$('frzW').hidden=!net||d.fin&&!fz.length;$('frzT').hidden=!fz.length&&$('frzF').hidden;
   $('frz').replaceChildren(...fz.map((e,x)=>{const a=el('button',{textContent:frzEd===x?'Annuler':'Sortir une part',onclick:()=>{frzEd=frzEd===x?null:x;show()}}),b=el('button',{className:'ico',textContent:'×',onclick:()=>{frzEd=null;undoable('Parts retirées du congélateur',()=>retire(d,()=>d.frz.splice(x,1)))}});b.setAttribute('aria-label','Retirer du congélateur');
     return el('li',{},el('div',{className:'l'},el('span',{className:'q'},el('b',{textContent:parts(e)}),el('small',{textContent:[c.kcal&&f0(c.kcal*e.g/net)+' kcal la part',e.t&&'le '+new Date(e.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})].filter(Boolean).join(', ')})),a,b),
-      ...(frzEd===x?[el('div',{className:'row'},el('span',{textContent:'Qui la mange ?'}),...Object.keys(who).map(w=>el('button',{className:'sun',textContent:who[w],onclick:()=>yazio({g:e.g,t:Date.now(),w},true,x)})))]:[]))}));
+      ...(frzEd===x?(()=>{const s=repSel(el('select'));s.value=repNow();return[el('label',{className:'ch'},el('span',{textContent:'Repas du journal'}),s),el('div',{className:'row',style:'margin-bottom:12px'},el('span',{textContent:'Qui la mange ?'}),...Object.keys(who).map(w=>el('button',{className:'sun',textContent:who[w],onclick:()=>noter(w,e.g,s.value,x)})))]})():[]))}));
   for(const w in who)$('log'+w.toUpperCase()).textContent=who[w];
   const kc1=n=>c.kcal&&net?f0(c.kcal*n/net)+' kcal':'';
   $('eaten').replaceChildren(...d.eaten.map((e,x)=>{const ico=(l,p,f)=>{const b=el('button',{className:'ico',...p,onclick:f});b.setAttribute('aria-label',l);return b};
@@ -479,8 +479,11 @@ for(const f of['full','tare'])$(f).oninput=e=>{D[cur][f]=num(e.target.value);sav
 $('add').onclick=()=>{D[cur].ings.push(blank());save();rows();$('ings').lastChild.querySelector('input').focus()};
 $('val').oninput=e=>{ui[ui.m]=e.target.value;changed()};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){ui.m=m;mode();changed()}};
-for(const w in who)$('log'+w.toUpperCase()).onclick=()=>yazio({g:Math.round(calc(D[cur]).p*10)/10,t:Date.now(),w},true);
-$('yzOk').onclick=()=>{const n=yzNew,rep=n&&n.e.w!=='c'?$('yzR').value:'';$('yz').close();if(n&&n.id===cur){const d=D[cur];undoable('',()=>{const t=Date.now(),v=per100(d);frzEd=null;mange(cur,{...n.e,t},n.fz);if(rep)jAdd(iso(t),rep,{n:d.name||'Plat sans nom',...v,g:n.e.g},{i:cur,t},n.e.w)})}};
+for(const w in who)$('log'+w.toUpperCase()).onclick=e=>{const b=e.currentTarget;if(b.dataset.ok)return;noter(w,Math.round(calc(D[cur]).p*10)/10,$('repS').value);
+  // « Noté » pendant 1,5 s : confirme, et évite de noter deux fois
+  for(const x in who)$('log'+x.toUpperCase()).dataset.ok=1;b.textContent='Noté';setTimeout(()=>{for(const x in who){const y=$('log'+x.toUpperCase());delete y.dataset.ok;y.textContent=who[x]}},1500)};
+// un toucher suffit : la part est notée, et ajoutée au journal de la personne sauf « Ne pas ajouter »
+const noter=(w,g,rep,fz)=>{const d=D[cur];if(!d||!calc(d).net||!(g>0))return;undoable('',()=>{const t=Date.now(),v=per100(d);frzEd=null;mange(cur,{g,t,w},fz);if(rep&&w!=='c')jAdd(iso(t),rep,{n:d.name||'Plat sans nom',...v,g},{i:cur,t},w)})};
 const frzOpen=on=>{$('frzF').hidden=!on;$('frzN').value=$('frzG').value='';if(cur)show()};
 $('frzB').onclick=()=>{frzOpen(true);$('frzN').focus()};$('frzA').onclick=()=>frzOpen(false);
 $('frzO').onclick=()=>{const n=Math.round(num($('frzN').value)||0),g=num($('frzG').value);if(!n){toast('Indique le nombre de parts');return $('frzN').focus()}if(!g){toast('Indique le poids par part');return $('frzG').focus()}
@@ -592,7 +595,7 @@ for(const b of $('vuS').children){b.textContent=who[b.dataset.w];b.onclick=()=>{
 $('calB').onclick=()=>{calOn=!calOn;calY=jd.slice(0,7);render()};$('jNow').onclick=()=>{jd=iso(Date.now());calOn=false;render()};
 const calGo=n=>{const d=dt(calY+'-01');d.setMonth(d.getMonth()+n);calY=iso(d).slice(0,7);render()};
 $('calP').onclick=()=>calGo(-1);$('calN').onclick=()=>calGo(1);
-for(const s of['jqR','yzR'])$(s).append(...Object.entries(REPAS).map(([v,t])=>el('option',{value:v,textContent:t})));$('yzR').append(el('option',{value:'',textContent:'Ne pas ajouter'}));
+$('jqR').append(...Object.entries(REPAS).map(([v,t])=>el('option',{value:v,textContent:t})));repSel($('repS')).value=repNow();
 // glisser dans le journal : doigt vers la gauche = jour d'après, vers la droite = jour d'avant (les bords restent au geste retour d'iOS)
 {let t0=null;const stop=()=>t0=null;
 addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length===1&&view==='journal'&&!D[cur]&&!document.querySelector('dialog[open]')&&!e.target.closest?.('#cal,#toast')&&t.clientX>24&&t.clientX<innerWidth-24?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
@@ -601,7 +604,7 @@ addEventListener('touchend',e=>{const o=t0,t=e.changedTouches[0];stop();if(!o||e
   const n=x<0?1:-1;jd=plus(jd,n);calY=jd.slice(0,7);render();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const i of['jSum','jr'])$(i).animate([{transform:`translateX(${40*n}px)`,opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})},{passive:true})}
 // minuit passé pendant que l'app dormait : on suit le jour
-let auj=iso(Date.now());addEventListener('visibilitychange',()=>{const n=iso(Date.now());if(document.hidden||n===auj)return;if(jd===auj)jd=n;auj=n;if(view==='journal'&&!document.querySelector('dialog[open]'))render()});
+let auj=iso(Date.now());addEventListener('visibilitychange',()=>{const n=iso(Date.now());if(!document.hidden)$('repS').value=repNow();if(document.hidden||n===auj)return;if(jd===auj)jd=n;auj=n;if(view==='journal'&&!document.querySelector('dialog[open]'))render()});
 addEventListener('storage',e=>{if(e.key==='bc-journal'&&e.newValue){J=jLoad();if(view==='journal')render()}});
 
 /* maintien : calories dépensées par jour. P().calc = {s,y,h,bf,sl,jt,jd,jh,st,sp:[{t,n,m,i}],w:[{d,kg,t}]}
