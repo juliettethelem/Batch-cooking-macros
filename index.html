@@ -185,6 +185,7 @@ body:has(#toast:not([hidden]))::after{content:"";display:block;height:72px}
 .bq{margin:14px 0 0}.bq p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px!important;font-size:14px;color:var(--soft)}.bq p b{font-weight:500;color:var(--ink);font-size:16px}.bq em{font-style:normal;font-weight:500;color:var(--link);margin-right:4px}.bq1 i{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--tint)}.bq1 u{flex:none;background:var(--acc)}.bq1 u+u{background:light-dark(#8fb89f,#5f8570)}.bq1.haut u+u{background:var(--haut)}#bqJa{margin:0 0 16px}dialog .bq i,#bqJa i{background:light-dark(#dfe7e1,#2f3a35)}
 #rpT>.bq{display:block;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff2b}#rpT .bq p{color:#dfe9e2;font-size:14px}#rpT .bq p span{display:block}#rpT .bq p b{display:inline;color:#fff;font-size:15px}#rpT .bq1 i{background:#ffffff2e}#rpT .bq1 u{background:#fff}#rpT .haut u{background:var(--haut)}
 #bqLa{flex:0 0 100%;margin:0}#lab .sers{margin:0}.bq1+.bq1{margin-top:10px}#rpT>.bq1{margin:-4px 0 14px}#jqM{margin:12px 0 0}#jqM[hidden],.sers[hidden],#lGM[hidden],.bq[hidden]{display:none}.sers{margin:14px 0 0}.sers b{font-size:30px;font-weight:500;margin-left:6px}
+@media(max-height:700px){.accueil #cta button:not(:first-child){min-height:0!important;height:112px;padding-block:14px}.accueil #cta svg{flex:none}.accueil #tete{margin-top:3vh}}
 #top{padding-top:calc(24px + env(safe-area-inset-top,0px))}body{padding-bottom:env(safe-area-inset-bottom,0px)}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}dialog{max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}button,label,select{touch-action:manipulation}
 </style></head><body>
 <div id="bv"><h1>ALL THINGS <b>FOOD</b></h1><p id="bvT">Bienvenue</p><div id="bvL" role="group" aria-label="Langue"><button type="button" data-l="fr">Français</button><button type="button" data-l="en">English</button></div></div>
@@ -505,8 +506,8 @@ const carte=(id,fz)=>{const d=D[id],c=calc(d),n=vieux(d),l=[];
   else l.push(...bas(c.left,reste(c.left)));
   return el('li',{},el('button',{className:'go',onclick:()=>open(id)},el('span',{className:'cT'},el('b',{textContent:d.name||_t('Plat sans nom')}),...(fz||!c.net?[]:[el('span',{className:n?'pil vite':'pil',textContent:n?_t('À manger bientôt'):_t('En cours')})])),el('small',{textContent:cuit(d)}),...l))};
 let reQ='';
-// menu du bas, partout sauf sur l'accueil ; un plat garde la page d'où l'on vient
-const navUi=()=>{const v=D[cur]?avant:view,a=ofRec(v)?'existantes':v==='repas'||v==='ajout'?'journal':v;$('nav').hidden=!view&&!D[cur];document.body.classList.toggle('menu',!$('nav').hidden);for(const b of $('nav').children)b.dataset.v&&b.dataset.v===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
+// menu du bas, partout ; un plat garde la page d'où l'on vient
+const navUi=()=>{const v=D[cur]?avant:view,a=ofRec(v)?'existantes':v==='repas'||v==='ajout'?'journal':v;$('nav').hidden=false;document.body.classList.add('menu');for(const b of $('nav').children)(b.dataset.v||'')===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 let avant='en-cours',avY=0;
 const homeUi=()=>{names0=names();if(!isView(view))view='existantes';const rec=ofRec(view);
   document.body.classList.toggle('accueil',!view);$('h1').textContent=rec?D[rec].name||_t('Plat sans nom'):VIEWS[view];if(!view)$('h1').innerHTML='ALL THINGS <b>FOOD</b>';
